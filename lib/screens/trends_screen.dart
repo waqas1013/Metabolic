@@ -24,7 +24,7 @@ class TrendsScreenState extends State<TrendsScreen> {
   bool _showReps = false;
 
   final _ranges = ['1W', '1M', '3M', '6M', 'All'];
-  final _types = ['All', 'Gym', 'Walk', 'Badminton'];
+  final _types = ['All', 'Gym', 'Walk', 'Badminton', 'Rest'];
 
   @override
   void initState() {
@@ -149,8 +149,9 @@ class TrendsScreenState extends State<TrendsScreen> {
   }
 
   Widget _buildMetricsChart() {
-    if (_entries.length < 2) {
-      return _buildEmptyChart('Log at least 2 workouts to see trends');
+    final activeEntries = _entries.where((e) => e.type != 'Rest').toList();
+    if (activeEntries.length < 2) {
+      return _buildEmptyChart('Log at least 2 active workouts to see trends');
     }
 
     return Column(
@@ -173,21 +174,24 @@ class TrendsScreenState extends State<TrendsScreen> {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 28,
-                    interval: _entries.length > 7
-                        ? (_entries.last.date.difference(_entries.first.date).inDays / 5)
+                    interval: activeEntries.length > 7
+                        ? (activeEntries.last.date.difference(activeEntries.first.date).inDays / 5)
                             .ceilToDouble()
                             .clamp(1, double.infinity)
                         : 1,
-                    getTitlesWidget: (value, meta) => Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        _dateLabel(value),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.white.withValues(alpha: 0.4),
+                    getTitlesWidget: (value, meta) {
+                      final date = activeEntries.first.date.add(Duration(days: value.toInt()));
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          DateFormat('M/d').format(date),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.white.withValues(alpha: 0.4),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
                 leftTitles: AxisTitles(
@@ -211,10 +215,10 @@ class TrendsScreenState extends State<TrendsScreen> {
               minY: 0,
               maxY: 10,
               lineBarsData: [
-                _lineData(_spotsFor(_entries, (e) => e.energy), AppTheme.primary),
-                _lineData(_spotsFor(_entries, (e) => e.enjoyment), AppTheme.secondary),
-                _lineData(_spotsFor(_entries, (e) => e.backComfort), AppTheme.error),
-                _lineData(_spotsFor(_entries, (e) => e.difficulty), AppTheme.warning),
+                _lineData(_spotsFor(activeEntries, (e) => e.energy), AppTheme.primary),
+                _lineData(_spotsFor(activeEntries, (e) => e.enjoyment), AppTheme.secondary),
+                _lineData(_spotsFor(activeEntries, (e) => e.backComfort), AppTheme.error),
+                _lineData(_spotsFor(activeEntries, (e) => e.difficulty), AppTheme.warning),
               ],
               lineTouchData: LineTouchData(
                 touchTooltipData: LineTouchTooltipData(
@@ -259,11 +263,12 @@ class TrendsScreenState extends State<TrendsScreen> {
   }
 
   Widget _buildBackComfortChart() {
-    if (_entries.length < 2) {
+    final activeEntries = _entries.where((e) => e.type != 'Rest').toList();
+    if (activeEntries.length < 2) {
       return _buildEmptyChart('Need more data for back comfort trend');
     }
 
-    final spots = _spotsFor(_entries, (e) => e.backComfort);
+    final spots = _spotsFor(activeEntries, (e) => e.backComfort);
 
     return SizedBox(
       height: 180,
@@ -286,21 +291,24 @@ class TrendsScreenState extends State<TrendsScreen> {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 28,
-                interval: _entries.length > 7
-                    ? (_entries.last.date.difference(_entries.first.date).inDays / 5)
+                interval: activeEntries.length > 7
+                    ? (activeEntries.last.date.difference(activeEntries.first.date).inDays / 5)
                         .ceilToDouble()
                         .clamp(1, double.infinity)
                     : 1,
-                getTitlesWidget: (value, meta) => Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _dateLabel(value),
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.white.withValues(alpha: 0.4),
+                getTitlesWidget: (value, meta) {
+                  final date = activeEntries.first.date.add(Duration(days: value.toInt()));
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      DateFormat('M/d').format(date),
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.white.withValues(alpha: 0.4),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
             leftTitles: AxisTitles(
@@ -562,7 +570,9 @@ class TrendsScreenState extends State<TrendsScreen> {
                                       ? '🚶 Walk'
                                       : type == 'Badminton'
                                           ? '🏸 Badminton'
-                                          : 'All';
+                                          : type == 'Rest'
+                                              ? '🛌 Rest'
+                                              : 'All';
                               return Padding(
                                 padding: const EdgeInsets.only(right: 6),
                                 child: ChoiceChip(

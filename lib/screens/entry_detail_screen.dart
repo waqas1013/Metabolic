@@ -178,41 +178,43 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Metrics card
-            GlassmorphismCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.primaryGradient,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Text(
-                          'Metrics',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+            if (entry.type != 'Rest') ...[
+              GlassmorphismCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Text(
+                            'Metrics',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildMetricRow('⚡', 'Energy', entry.energy, 10),
-                  _buildMetricRow('😊', 'Enjoyment', entry.enjoyment, 10),
-                  _buildMetricRow('🔙', 'Back Comfort', entry.backComfort, 10,
-                      invert: true),
-                  _buildMetricRow('💪', 'Difficulty', entry.difficulty, 10),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _buildMetricRow('⚡', 'Energy', entry.energy, 10),
+                    _buildMetricRow('😊', 'Enjoyment', entry.enjoyment, 10),
+                    _buildMetricRow('🔙', 'Back Comfort', entry.backComfort, 10,
+                        invert: true),
+                    _buildMetricRow('💪', 'Difficulty', entry.difficulty, 10),
+                  ],
+                ),
               ),
-            ),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
 
             // Improvement card
             GlassmorphismCard(
@@ -223,9 +225,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                     children: [
                       const Text('💡', style: TextStyle(fontSize: 20)),
                       const SizedBox(width: 10),
-                      const Text(
-                        'What Improved',
-                        style: TextStyle(
+                      Text(
+                        entry.type == 'Rest' ? 'Notes / What Improved' : 'What Improved',
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,

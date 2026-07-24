@@ -239,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               children: [
                 const Icon(Icons.check_circle, color: AppTheme.success),
                 const SizedBox(width: 12),
-                Text('Workout logged! ${_selectedType == 'Walk' ? '🚶' : _selectedType == 'Badminton' ? '🏸' : '💪'}'),
+                Text('Workout logged! ${_selectedType == 'Walk' ? '🚶' : _selectedType == 'Badminton' ? '🏸' : _selectedType == 'Rest' ? '🛌' : '💪'}'),
               ],
             ),
             backgroundColor: AppTheme.surface,
@@ -576,6 +576,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           _buildTypeChip('Walk', '🚶'),
                           _buildTypeChip('Badminton', '🏸'),
                           _buildTypeChip('Other', '🏃'),
+                          _buildTypeChip('Rest', '🛌'),
                         ],
                       ),
                     ],
@@ -584,46 +585,48 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 const SizedBox(height: 16),
 
                 // Metric sliders
-                MetricSlider(
-                  label: 'Energy Before Workout',
-                  value: _energy,
-                  min: 1,
-                  max: 10,
-                  emoji: '⚡',
-                  activeColor: AppTheme.primary,
-                  onChanged: (v) => setState(() => _energy = v),
-                ),
-                MetricSlider(
-                  label: 'Enjoyment',
-                  value: _enjoyment,
-                  min: 1,
-                  max: 10,
-                  emoji: '😊',
-                  activeColor: AppTheme.secondary,
-                  onChanged: (v) => setState(() => _enjoyment = v),
-                ),
-                MetricSlider(
-                  label: 'Back Comfort',
-                  value: _backComfort,
-                  min: 0,
-                  max: 10,
-                  emoji: '🔙',
-                  invertColors: true,
-                  subtitle: '0 = No issues  •  10 = Severe pain',
-                  activeColor: _backComfort > 5 ? AppTheme.error : AppTheme.success,
-                  onChanged: (v) => setState(() => _backComfort = v),
-                ),
-                MetricSlider(
-                  label: 'Difficulty',
-                  value: _difficulty,
-                  min: 1,
-                  max: 10,
-                  emoji: '💪',
-                  activeColor: AppTheme.warning,
-                  onChanged: (v) => setState(() => _difficulty = v),
-                ),
+                if (_selectedType != 'Rest') ...[
+                  MetricSlider(
+                    label: 'Energy Before Workout',
+                    value: _energy,
+                    min: 1,
+                    max: 10,
+                    emoji: '⚡',
+                    activeColor: AppTheme.primary,
+                    onChanged: (v) => setState(() => _energy = v),
+                  ),
+                  MetricSlider(
+                    label: 'Enjoyment',
+                    value: _enjoyment,
+                    min: 1,
+                    max: 10,
+                    emoji: '😊',
+                    activeColor: AppTheme.secondary,
+                    onChanged: (v) => setState(() => _enjoyment = v),
+                  ),
+                  MetricSlider(
+                    label: 'Back Comfort',
+                    value: _backComfort,
+                    min: 0,
+                    max: 10,
+                    emoji: '🔙',
+                    invertColors: true,
+                    subtitle: '0 = No issues  •  10 = Severe pain',
+                    activeColor: _backComfort > 5 ? AppTheme.error : AppTheme.success,
+                    onChanged: (v) => setState(() => _backComfort = v),
+                  ),
+                  MetricSlider(
+                    label: 'Difficulty',
+                    value: _difficulty,
+                    min: 1,
+                    max: 10,
+                    emoji: '💪',
+                    activeColor: AppTheme.warning,
+                    onChanged: (v) => setState(() => _difficulty = v),
+                  ),
 
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
+                ],
 
                 // Improvement text
                 GlassmorphismCard(
@@ -631,12 +634,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
-                          Text('💡', style: TextStyle(fontSize: 20)),
-                          SizedBox(width: 10),
+                        children: [
+                          const Text('💡', style: TextStyle(fontSize: 20)),
+                          const SizedBox(width: 10),
                           Text(
-                            'One thing that improved today',
-                            style: TextStyle(
+                            _selectedType == 'Rest' ? 'Notes / What Improved' : 'One thing that improved today',
+                            style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
@@ -782,7 +785,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ],
                     ),
                   ),
-                ] else ...[
+                ] else if (_selectedType != 'Rest') ...[
                   Row(
                     children: [
                       const Text('🏋️', style: TextStyle(fontSize: 20)),

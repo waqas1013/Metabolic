@@ -115,13 +115,17 @@ class ReportsScreenState extends State<ReportsScreen> {
     double totalBack = 0;
     final totalSessions = currentWeekData.length;
 
+    int activeSessions = 0;
     for (var d in currentWeekData) {
       final entry = d['entry'] as WorkoutEntry;
       typeCounts[entry.type] = (typeCounts[entry.type] ?? 0) + 1;
-      totalEnergy += entry.energy;
-      totalEnjoyment += entry.enjoyment;
-      totalDifficulty += entry.difficulty;
-      totalBack += entry.backComfort;
+      if (entry.type != 'Rest') {
+        activeSessions++;
+        totalEnergy += entry.energy;
+        totalEnjoyment += entry.enjoyment;
+        totalDifficulty += entry.difficulty;
+        totalBack += entry.backComfort;
+      }
     }
 
     final typeString =
@@ -151,20 +155,24 @@ class ReportsScreenState extends State<ReportsScreen> {
 
       buf.writeln('🗓️ ${dayFmt.format(entry.date)} — ${entry.type}');
 
-      // Distance / Duration for walks etc.
-      if (entry.distance != null || entry.duration != null) {
-        final parts = <String>[];
-        if (entry.distance != null) {
-          parts.add('Distance: ${entry.distance!.toStringAsFixed(1)} km');
+      if (entry.type == 'Rest') {
+        buf.writeln('  Rest Day 🛌');
+      } else {
+        // Distance / Duration for walks etc.
+        if (entry.distance != null || entry.duration != null) {
+          final parts = <String>[];
+          if (entry.distance != null) {
+            parts.add('Distance: ${entry.distance!.toStringAsFixed(1)} km');
+          }
+          if (entry.duration != null) {
+            parts.add('Duration: ${entry.duration} min');
+          }
+          buf.writeln('  ${parts.join(' | ')}');
         }
-        if (entry.duration != null) {
-          parts.add('Duration: ${entry.duration} min');
-        }
-        buf.writeln('  ${parts.join(' | ')}');
-      }
 
-      buf.writeln(
-          '  Energy: ${entry.energy} | Enjoyment: ${entry.enjoyment} | Difficulty: ${entry.difficulty} | Back: ${entry.backComfort}');
+        buf.writeln(
+            '  Energy: ${entry.energy} | Enjoyment: ${entry.enjoyment} | Difficulty: ${entry.difficulty} | Back: ${entry.backComfort}');
+      }
 
       if (exercises.isNotEmpty) {
         buf.writeln('  Exercises:');
@@ -183,11 +191,15 @@ class ReportsScreenState extends State<ReportsScreen> {
 
     // --- Weekly averages ---
     buf.writeln('📊 WEEK AVERAGES:');
-    buf.writeln(
-        '  Energy: ${(totalEnergy / totalSessions).toStringAsFixed(1)} | '
-        'Enjoyment: ${(totalEnjoyment / totalSessions).toStringAsFixed(1)} | '
-        'Difficulty: ${(totalDifficulty / totalSessions).toStringAsFixed(1)} | '
-        'Back: ${(totalBack / totalSessions).toStringAsFixed(1)}\n');
+    if (activeSessions > 0) {
+      buf.writeln(
+          '  Energy: ${(totalEnergy / activeSessions).toStringAsFixed(1)} | '
+          'Enjoyment: ${(totalEnjoyment / activeSessions).toStringAsFixed(1)} | '
+          'Difficulty: ${(totalDifficulty / activeSessions).toStringAsFixed(1)} | '
+          'Back: ${(totalBack / activeSessions).toStringAsFixed(1)}\n');
+    } else {
+      buf.writeln('  No active sessions recorded this week.\n');
+    }
 
     // --- Exercise Progression vs previous week ---
     buf.writeln('📈 EXERCISE PROGRESSION (vs. previous week):');

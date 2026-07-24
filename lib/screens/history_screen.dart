@@ -37,6 +37,7 @@ class HistoryScreenState extends State<HistoryScreen> {
     'Walk',
     'Badminton',
     'Other',
+    'Rest',
   ];
 
   static const Map<String, String> _filterEmojis = {
@@ -45,6 +46,7 @@ class HistoryScreenState extends State<HistoryScreen> {
     'Walk': '🚶',
     'Badminton': '🏸',
     'Other': '🏃',
+    'Rest': '🛌',
   };
 
   @override
@@ -238,6 +240,8 @@ class HistoryScreenState extends State<HistoryScreen> {
         return '🏸';
       case 'Other':
         return '🏃';
+      case 'Rest':
+        return '🛌';
       default:
         return '🏋️';
     }
@@ -255,6 +259,8 @@ class HistoryScreenState extends State<HistoryScreen> {
         return 'Strength';
       case 'Calisthenics':
         return 'Calisthenics';
+      case 'Rest':
+        return 'Rest';
       default:
         return type;
     }
@@ -649,6 +655,8 @@ class HistoryScreenState extends State<HistoryScreen> {
       if (entry.distance != null) parts.add('${entry.distance} km');
       if (entry.duration != null) parts.add('${entry.duration} min');
       summary = parts.isNotEmpty ? parts.join(' · ') : 'Activity';
+    } else if (entry.type == 'Rest') {
+      summary = 'Rest Day';
     } else {
       summary = exercises.isNotEmpty
           ? '${exercises.length} exercise${exercises.length > 1 ? 's' : ''}'
@@ -746,18 +754,20 @@ class HistoryScreenState extends State<HistoryScreen> {
                 const SizedBox(height: 10),
 
                 // ── Row 2: Compact inline score badges ──
-                Row(
-                  children: [
-                    _buildMiniScore('⚡', entry.energy, 10),
-                    const SizedBox(width: 12),
-                    _buildMiniScore('😊', entry.enjoyment, 10),
-                    const SizedBox(width: 12),
-                    _buildMiniScore('🔙', entry.backComfort, 10,
-                        invert: true),
-                    const SizedBox(width: 12),
-                    _buildMiniScore('💪', entry.difficulty, 10),
-                  ],
-                ),
+                if (entry.type != 'Rest') ...[
+                  Row(
+                    children: [
+                      _buildMiniScore('⚡', entry.energy, 10),
+                      const SizedBox(width: 12),
+                      _buildMiniScore('😊', entry.enjoyment, 10),
+                      const SizedBox(width: 12),
+                      _buildMiniScore('🔙', entry.backComfort, 10,
+                          invert: true),
+                      const SizedBox(width: 12),
+                      _buildMiniScore('💪', entry.difficulty, 10),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
