@@ -399,40 +399,6 @@ class DatabaseHelper {
     return maps.isNotEmpty;
   }
 
-  Future<void> deduplicateEntries() async {
-    final db = await database;
-    final all = await getAllEntriesWithExercises(includeDeleted: false);
-    
-    final groups = <String, List<Map<String, dynamic>>>{};
-    for (final item in all) {
-      final entry = item['entry'] as WorkoutEntry;
-      final key = '${entry.date.toIso8601String()}_${entry.type}';
-      groups.putIfAbsent(key, () => []).add(item);
-    }
-
-    for (final group in groups.values) {
-      if (group.length > 1) {
-        group.sort((a, b) {
-          final eA = a['entry'] as WorkoutEntry;
-          final eB = b['entry'] as WorkoutEntry;
-          final isUuidA = eA.syncId != null && eA.syncId!.contains('-');
-          final isUuidB = eB.syncId != null && eB.syncId!.contains('-');
-          if (isUuidA && !isUuidB) return -1;
-          if (!isUuidA && isUuidB) return 1;
-          return (eB.id ?? 0).compareTo(eA.id ?? 0);
-        });
-
-        for (int i = 1; i < group.length; i++) {
-          final dup = group[i]['entry'] as WorkoutEntry;
-          if (dup.id != null) {
-            await db.delete('workout_entries', where: 'id = ?', whereArgs: [dup.id]);
-            await db.delete('exercise_logs', where: 'entryId = ?', whereArgs: [dup.id]);
-          }
-        }
-      }
-    }
-  }
-
   Future<bool> hasExactWorkoutEntry(WorkoutEntry entry) async {
     final db = await database;
     
@@ -442,15 +408,10 @@ class DatabaseHelper {
         where: 'syncId = ?',
         whereArgs: [entry.syncId],
       );
-      if (syncIdMaps.isNotEmpty) return true;
+      return syncIdMaps.isNotEmpty;
     }
 
-    final dateMaps = await db.query(
-      'workout_entries',
-      where: 'date = ? AND type = ?',
-      whereArgs: [entry.date.toIso8601String(), entry.type],
-    );
-    return dateMaps.isNotEmpty;
+    return false;
   }
 
   Future<void> addExerciseToLibraryFromSync(String name) async {
@@ -478,17 +439,6 @@ class DatabaseHelper {
 
     if (entry.syncId != null) {
       final maps = await db.query('workout_entries', where: 'syncId = ?', whereArgs: [entry.syncId]);
-      if (maps.isNotEmpty) {
-        localId = maps.first['id'] as int;
-      }
-    }
-
-    if (localId == null) {
-      final maps = await db.query(
-        'workout_entries',
-        where: 'date = ? AND type = ?',
-        whereArgs: [entry.date.toIso8601String(), entry.type],
-      );
       if (maps.isNotEmpty) {
         localId = maps.first['id'] as int;
       }

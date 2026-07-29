@@ -52,113 +52,62 @@ class FirebaseHelper {
       await _firestore.collection('users').doc(user.uid).collection('library').doc(name).set({'syncedAt': FieldValue.serverTimestamp()});
     }
 
-    // 2. Sync Workouts (LWW)
-    await db.deduplicateEntries();
-
+    // 2. Sync Workouts (LWW by syncId)
     final allLocalItems = await db.getAllEntriesWithExercises(includeDeleted: true);
     
     final localWorkoutsBySyncId = <String, Map<String, dynamic>>{};
-    final localWorkoutsByLegacy = <String, Map<String, dynamic>>{};
-    final processedLocalIds = <int>{};
-    
     for (final item in allLocalItems) {
       final entry = item['entry'] as WorkoutEntry;
       if (entry.syncId != null && entry.syncId!.isNotEmpty) {
         localWorkoutsBySyncId[entry.syncId!] = item;
       }
-      
-      final legacy1 = '${entry.date.toIso8601String()}_${entry.id}';
-      final legacy2 = entry.date.toIso8601String();
-      localWorkoutsByLegacy[legacy1] = item;
-      localWorkoutsByLegacy[legacy2] = item;
     }
 
     final workoutsSnapshot = await _firestore.collection('users').doc(user.uid).collection('workouts').get();
-    
-    // Sort cloud docs so UUID syncId docs are processed BEFORE legacy date docs
-    final sortedDocs = List<QueryDocumentSnapshot<Map<String, dynamic>>>.from(workoutsSnapshot.docs);
-    sortedDocs.sort((a, b) {
-      final aHasUuid = a.data()['syncId'] != null && (a.data()['syncId'] as String).contains('-');
-      final bHasUuid = b.data()['syncId'] != null && (b.data()['syncId'] as String).contains('-');
-      if (aHasUuid && !bHasUuid) return -1;
-      if (!aHasUuid && bHasUuid) return 1;
-      return 0;
-    });
-
     final pushToCloud = <String, Map<String, dynamic>>{};
 
-    for (final doc in sortedDocs) {
+    for (final doc in workoutsSnapshot.docs) {
       final cloudData = doc.data();
       final docId = doc.id;
-      final syncId = cloudData['syncId'] as String?;
+      final syncId = cloudData['syncId'] as String? ?? docId;
       
-      Map<String, dynamic>? localItem;
-      if (syncId != null && localWorkoutsBySyncId.containsKey(syncId)) {
-        localItem = localWorkoutsBySyncId[syncId];
-      } else if (localWorkoutsBySyncId.containsKey(docId)) {
-        localItem = localWorkoutsBySyncId[docId];
-      } else if (localWorkoutsByLegacy.containsKey(docId)) {
-        final cand = localWorkoutsByLegacy[docId];
-        final candEntry = cand?['entry'] as WorkoutEntry?;
-        if (candEntry != null && candEntry.id != null && !processedLocalIds.contains(candEntry.id)) {
-          localItem = cand;
-        }
-      }
-      
+      final localItem = localWorkoutsBySyncId[syncId] ?? localWorkoutsBySyncId[docId];
       final cloudUpdatedAt = cloudData['updatedAt'] as int? ?? 0;
       final cloudIsDeleted = cloudData['isDeleted'] as bool? ?? false;
 
       if (localItem == null) {
-        final dateStr = cloudData['date'] as String? ?? docId.split('_')[0];
-        final typeStr = cloudData['type'] as String? ?? 'Gym';
-        final existsMatchingLocal = allLocalItems.any((item) {
-          final e = item['entry'] as WorkoutEntry;
-          return e.date.toIso8601String() == dateStr && e.type == typeStr && !e.isDeleted;
-        });
-
-        if (!existsMatchingLocal && !cloudIsDeleted) {
-          // Exists in cloud, not local -> Pull to local
-          await _pullWorkoutToLocal(docId, cloudData, db);
+        if (!cloudIsDeleted) {
+          await _pullWorkoutToLocal(syncId, cloudData, db);
         }
       } else {
-        // Exists in both, compare
         final localEntry = localItem['entry'] as WorkoutEntry;
-        if (localEntry.id != null) processedLocalIds.add(localEntry.id!);
-
         final localUpdatedAt = localEntry.updatedAt ?? 0;
         
         if (cloudUpdatedAt > localUpdatedAt) {
-          // Cloud is newer -> Pull
-          await _pullWorkoutToLocal(docId, cloudData, db);
+          await _pullWorkoutToLocal(syncId, cloudData, db);
         } else if (localUpdatedAt > cloudUpdatedAt) {
-          // Local is newer -> Push
-          pushToCloud[docId] = localItem;
+          pushToCloud[_getWorkoutDocId(localEntry)] = localItem;
         } else {
-          // Equal or both 0. If cloud is deleted and local isn't, pull.
           if (cloudIsDeleted && !localEntry.isDeleted) {
-            await _pullWorkoutToLocal(docId, cloudData, db);
+            await _pullWorkoutToLocal(syncId, cloudData, db);
           }
         }
         
-        // Remove from tracking so we know what's left
+        localWorkoutsBySyncId.remove(syncId);
         if (localEntry.syncId != null) {
           localWorkoutsBySyncId.remove(localEntry.syncId);
         }
       }
     }
 
-    // Everything remaining in localWorkoutsBySyncId is NOT in the cloud -> Push
     for (final entry in localWorkoutsBySyncId.entries) {
       final wEntry = entry.value['entry'] as WorkoutEntry;
       pushToCloud[_getWorkoutDocId(wEntry)] = entry.value;
     }
 
-    // Execute all pushes
     for (final entry in pushToCloud.entries) {
       await _pushWorkoutToCloud(user.uid, entry.key, entry.value);
     }
-
-    await db.deduplicateEntries();
 
     // 3. Sync Body Weights (Bi-directional union based on date as ID)
     final weightsSnapshot = await _firestore.collection('users').doc(user.uid).collection('weights').get();
