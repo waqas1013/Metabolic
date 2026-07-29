@@ -29,7 +29,14 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
   late String _selectedType;
   late TextEditingController _improvementController;
   late TextEditingController _distanceController;
-  late TextEditingController _durationController;
+  late TextEditingController _durationHoursController;
+  late TextEditingController _durationMinutesController;
+  late TextEditingController _activeKcalController;
+  late TextEditingController _totalKcalController;
+  late TextEditingController _elevationGainController;
+  late TextEditingController _avgPaceController;
+  late TextEditingController _avgHeartRateController;
+  String? _selectedEffort;
 
   final List<TextEditingController> _exerciseNameControllers = [];
   final List<TextEditingController> _exerciseWeightControllers = [];
@@ -54,9 +61,16 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     _distanceController = TextEditingController(
       text: e.distance?.toString() ?? '10.0',
     );
-    _durationController = TextEditingController(
-      text: e.duration?.toString() ?? '60',
-    );
+    final h = (e.duration ?? 60) ~/ 60;
+    final m = (e.duration ?? 60) % 60;
+    _durationHoursController = TextEditingController(text: h.toString());
+    _durationMinutesController = TextEditingController(text: m.toString());
+    _activeKcalController = TextEditingController(text: e.activeKcal?.toString() ?? '');
+    _totalKcalController = TextEditingController(text: e.totalKcal?.toString() ?? '');
+    _elevationGainController = TextEditingController(text: e.elevationGain?.toString() ?? '');
+    _avgPaceController = TextEditingController(text: e.avgPace ?? '');
+    _avgHeartRateController = TextEditingController(text: e.avgHeartRate?.toString() ?? '');
+    _selectedEffort = e.effort;
 
     // Pre-populate exercise rows
     if (widget.exercises.isNotEmpty) {
@@ -86,7 +100,13 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
   void dispose() {
     _improvementController.dispose();
     _distanceController.dispose();
-    _durationController.dispose();
+    _durationHoursController.dispose();
+    _durationMinutesController.dispose();
+    _activeKcalController.dispose();
+    _totalKcalController.dispose();
+    _elevationGainController.dispose();
+    _avgPaceController.dispose();
+    _avgHeartRateController.dispose();
     for (final c in _exerciseNameControllers) {
       c.dispose();
     }
@@ -127,16 +147,31 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     try {
       double? distance;
       int? duration;
+      int? activeKcal;
+      int? totalKcal;
+      double? elevationGain;
+      String? avgPace;
+      int? avgHeartRate;
+      String? effort;
       final exercises = <ExerciseLog>[];
 
-      if (_selectedType == 'Walk') {
-        distance = double.tryParse(_distanceController.text) ?? 10.0;
-        duration = int.tryParse(_durationController.text) ?? 60;
-      } else if (_selectedType == 'Badminton') {
-        duration = int.tryParse(_durationController.text) ?? 60;
-      } else if (_selectedType == 'Other') {
-        distance = double.tryParse(_distanceController.text);
-        duration = int.tryParse(_durationController.text);
+      if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Other') {
+        if (_selectedType == 'Walk' || _selectedType == 'Other') {
+          distance = double.tryParse(_distanceController.text.replaceAll(',', '.'));
+        }
+        final hours = int.tryParse(_durationHoursController.text) ?? 0;
+        final mins = int.tryParse(_durationMinutesController.text) ?? 0;
+        duration = hours * 60 + mins;
+        if (duration == 0) duration = null;
+        activeKcal = int.tryParse(_activeKcalController.text);
+        totalKcal = int.tryParse(_totalKcalController.text);
+        if (_selectedType == 'Walk') {
+          elevationGain = double.tryParse(_elevationGainController.text.replaceAll(',', '.'));
+        }
+        final paceText = _avgPaceController.text.trim();
+        avgPace = paceText.isNotEmpty ? paceText : null;
+        avgHeartRate = int.tryParse(_avgHeartRateController.text);
+        effort = _selectedEffort;
       } else {
         for (int i = 0; i < _exerciseNameControllers.length; i++) {
           final name = _exerciseNameControllers[i].text.trim();
@@ -164,6 +199,12 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
         type: _selectedType,
         distance: distance,
         duration: duration,
+        activeKcal: activeKcal,
+        totalKcal: totalKcal,
+        elevationGain: elevationGain,
+        avgPace: avgPace,
+        avgHeartRate: avgHeartRate,
+        effort: effort,
       );
 
       await DatabaseHelper().updateEntry(updatedEntry, exercises);
@@ -327,57 +368,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
               const SizedBox(height: 16),
             ],
 
-            // Improvement text
-            GlassmorphismCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Text('💡', style: TextStyle(fontSize: 20)),
-                      const SizedBox(width: 10),
-                      Text(
-                        _selectedType == 'Rest' ? 'Notes / What Improved' : 'One thing that improved today',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _improvementController,
-                    maxLines: 3,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
-                    decoration: InputDecoration(
-                      hintText: 'e.g., Better form on pull-ups, deeper squats...',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppTheme.primary),
-                      ),
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.03),
-                      contentPadding: const EdgeInsets.all(14),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Cardio fields or Exercise list
             if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Other') ...[
               GlassmorphismCard(
                 child: Column(
@@ -400,80 +390,71 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
+                    if (_selectedType == 'Walk' || _selectedType == 'Other') ...[
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Distance (km)', _distanceController, isDecimal: true)),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     Row(
                       children: [
-                        if (_selectedType == 'Walk' || _selectedType == 'Other') ...[
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Distance (km)',
-                                  style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
-                                ),
-                                const SizedBox(height: 8),
-                                TextField(
-                                  controller: _distanceController,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  style: const TextStyle(color: Colors.white, fontSize: 14),
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: Colors.white.withValues(alpha: 0.04),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(color: AppTheme.primary),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
+                        Expanded(child: _buildMetricField('Duration (Hrs)', _durationHoursController)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _buildMetricField('Duration (Mins)', _durationMinutesController)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(child: _buildMetricField('Active kCal', _activeKcalController)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _buildMetricField('Total kCal', _totalKcalController)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        if (_selectedType == 'Walk') ...[
+                          Expanded(child: _buildMetricField('Elevation (m)', _elevationGainController, isDecimal: true)),
+                          const SizedBox(width: 12),
                         ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Duration (mins)',
-                                style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
-                              ),
-                              const SizedBox(height: 8),
-                              TextField(
-                                controller: _durationController,
-                                keyboardType: TextInputType.number,
-                                style: const TextStyle(color: Colors.white, fontSize: 14),
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: Colors.white.withValues(alpha: 0.04),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(color: AppTheme.primary),
-                                  ),
-                                ),
-                              ),
-                            ],
+                        Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isText: true)),
+                        if (_selectedType != 'Walk') const SizedBox(width: 12),
+                        if (_selectedType != 'Walk') Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
+                      ],
+                    ),
+                    if (_selectedType == 'Walk') ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
+                          const Spacer(),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Effort',
+                      style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: ['Easy', 'Moderate', 'Hard'].map((e) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(e),
+                          selected: _selectedEffort == e,
+                          onSelected: (sel) => setState(() => _selectedEffort = sel ? e : null),
+                          selectedColor: AppTheme.primary,
+                          backgroundColor: Colors.white.withValues(alpha: 0.1),
+                          labelStyle: TextStyle(
+                            color: _selectedEffort == e ? Colors.white : Colors.white70,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
+                      )).toList(),
                     ),
                   ],
                 ),
@@ -530,11 +511,96 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                 );
               }),
             ],
+            const SizedBox(height: 16),
+            
+            // Improvement text moved to bottom
+            GlassmorphismCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Text('💡', style: TextStyle(fontSize: 20)),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'Notes / Comments',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _improvementController,
+                    maxLines: 3,
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'e.g., Better form, felt tired, nice weather...',
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppTheme.primary),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.03),
+                      contentPadding: const EdgeInsets.all(14),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
             const SizedBox(height: 40),
           ],
         ),
       ),
-    ),);
+    ),
+    );
+  }
+
+  Widget _buildMetricField(String label, TextEditingController controller, {bool isDecimal = false, bool isText = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          keyboardType: isText ? TextInputType.text : (isDecimal ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.number),
+          style: const TextStyle(color: Colors.white, fontSize: 14),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: 0.04),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppTheme.primary),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

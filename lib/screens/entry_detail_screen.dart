@@ -57,7 +57,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     );
     if (confirmed == true && context.mounted) {
       await DatabaseHelper().deleteEntry(entry.id!);
-      FirebaseHelper().deleteWorkoutFromCloud(entry.date).catchError((e) {
+      FirebaseHelper().deleteWorkoutFromCloud(entry).catchError((e) {
         debugPrint("Firebase delete error: $e");
       });
       if (context.mounted) {
@@ -146,6 +146,40 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     );
   }
 
+  String _formatDuration(int totalMinutes) {
+    if (totalMinutes < 60) return '$totalMinutes min';
+    final h = totalMinutes ~/ 60;
+    final m = totalMinutes % 60;
+    if (m == 0) return '${h}h';
+    return '${h}h ${m}m';
+  }
+
+  Widget _buildActivityMetric(String label, String value) {
+    return Container(
+      width: 100, // Fixed width for wrap grid look
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Colors.white54),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -226,7 +260,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                       const Text('💡', style: TextStyle(fontSize: 20)),
                       const SizedBox(width: 10),
                       Text(
-                        entry.type == 'Rest' ? 'Notes / What Improved' : 'What Improved',
+                        entry.type == 'Rest' ? 'Notes / What Improved' : 'Notes / Comments',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -273,45 +307,19 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      alignment: WrapAlignment.center,
                       children: [
-                        if (entry.distance != null)
-                          Column(
-                            children: [
-                              const Text(
-                                'Distance',
-                                style: TextStyle(fontSize: 12, color: Colors.white54),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                '${entry.distance} km',
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        if (entry.duration != null)
-                          Column(
-                            children: [
-                              const Text(
-                                'Duration',
-                                style: TextStyle(fontSize: 12, color: Colors.white54),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                '${entry.duration} mins',
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primary,
-                                ),
-                              ),
-                            ],
-                          ),
+                        if (entry.distance != null) _buildActivityMetric('Distance', '${entry.distance} km'),
+                        if (entry.duration != null) _buildActivityMetric('Duration', _formatDuration(entry.duration!)),
+                        if (entry.activeKcal != null) _buildActivityMetric('Active kCal', '${entry.activeKcal}'),
+                        if (entry.totalKcal != null) _buildActivityMetric('Total kCal', '${entry.totalKcal}'),
+                        if (entry.elevationGain != null) _buildActivityMetric('Elevation', '${entry.elevationGain} m'),
+                        if (entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
+                        if (entry.avgHeartRate != null) _buildActivityMetric('Avg HR', '${entry.avgHeartRate} bpm'),
+                        if (entry.effort != null && entry.effort!.isNotEmpty) _buildActivityMetric('Effort', entry.effort!),
                       ],
                     ),
                   ],

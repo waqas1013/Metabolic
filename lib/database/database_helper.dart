@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:uuid/uuid.dart';
 import 'package:metabolic/models/workout_entry.dart';
 import 'package:metabolic/models/weight_entry.dart';
 
@@ -30,7 +31,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 9,
+      version: 13,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -40,6 +41,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE workout_entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        syncId TEXT UNIQUE,
         date TEXT NOT NULL,
         energy INTEGER NOT NULL,
         enjoyment INTEGER NOT NULL,
@@ -48,7 +50,15 @@ class DatabaseHelper {
         improvement TEXT NOT NULL,
         type TEXT NOT NULL DEFAULT 'Gym',
         distance REAL,
-        duration INTEGER
+        duration INTEGER,
+        activeKcal INTEGER,
+        totalKcal INTEGER,
+        elevationGain REAL,
+        avgPace TEXT,
+        avgHeartRate INTEGER,
+        effort TEXT,
+        isDeleted INTEGER NOT NULL DEFAULT 0,
+        updatedAt INTEGER NOT NULL DEFAULT 0
       )
     ''');
 
@@ -227,6 +237,35 @@ class DatabaseHelper {
     if (oldVersion < 9) {
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', ['Half-Kneeling Single-Arm Dumbbell Press']);
     }
+    if (oldVersion < 10) {
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN activeKcal INTEGER");
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN totalKcal INTEGER");
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN elevationGain REAL");
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN avgPace TEXT");
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN avgHeartRate INTEGER");
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN effort TEXT");
+    }
+    if (oldVersion < 11) {
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN syncId TEXT");
+      
+      // Populate UUIDs for existing rows
+      final maps = await db.query('workout_entries', columns: ['id']);
+      final uuid = const Uuid();
+      for (final map in maps) {
+        await db.update(
+          'workout_entries',
+          {'syncId': uuid.v4()},
+          where: 'id = ?',
+          whereArgs: [map['id']],
+        );
+      }
+    }
+    if (oldVersion < 12) {
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN isDeleted INTEGER NOT NULL DEFAULT 0");
+    }
+    if (oldVersion < 13) {
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0");
+    }
   }
 
   Future<int> insertEntry(WorkoutEntry entry, List<ExerciseLog> exercises) async {
@@ -248,9 +287,13 @@ class DatabaseHelper {
     return entryId;
   }
 
-  Future<List<WorkoutEntry>> getAllEntries() async {
+  Future<List<WorkoutEntry>> getAllEntries({bool includeDeleted = false}) async {
     final db = await database;
-    final maps = await db.query('workout_entries', orderBy: 'date DESC');
+    final maps = await db.query(
+      'workout_entries', 
+      where: includeDeleted ? null : 'isDeleted = 0',
+      orderBy: 'date DESC'
+    );
     return maps.map((map) => WorkoutEntry.fromMap(map)).toList();
   }
 
@@ -264,9 +307,13 @@ class DatabaseHelper {
     return maps.map((map) => ExerciseLog.fromMap(map)).toList();
   }
 
-  Future<List<Map<String, dynamic>>> getAllEntriesWithExercises() async {
+  Future<List<Map<String, dynamic>>> getAllEntriesWithExercises({bool includeDeleted = false}) async {
     final db = await database;
-    final entries = await db.query('workout_entries', orderBy: 'date DESC');
+    final entries = await db.query(
+      'workout_entries', 
+      where: includeDeleted ? null : 'isDeleted = 0',
+      orderBy: 'date DESC'
+    );
     final result = <Map<String, dynamic>>[];
 
     for (final entry in entries) {
@@ -296,16 +343,20 @@ class DatabaseHelper {
       SELECT e.date, el.weight, el.unit, el.reps
       FROM exercise_logs el
       JOIN workout_entries e ON el.entryId = e.id
-      WHERE el.name = ?
+      WHERE el.name = ? AND e.isDeleted = 0
       ORDER BY e.date ASC
     ''', [exerciseName]);
   }
 
   Future<void> updateEntry(WorkoutEntry entry, List<ExerciseLog> exercises) async {
     final db = await database;
+    final updateMap = entry.toMap();
+    updateMap['updatedAt'] = DateTime.now().millisecondsSinceEpoch;
+    updateMap.remove('id');
+
     await db.update(
       'workout_entries',
-      entry.toMap()..remove('id'),
+      updateMap,
       where: 'id = ?',
       whereArgs: [entry.id],
     );
@@ -326,8 +377,10 @@ class DatabaseHelper {
 
   Future<int> deleteEntry(int id) async {
     final db = await database;
-    await db.delete('exercise_logs', where: 'entryId = ?', whereArgs: [id]);
-    return await db.delete('workout_entries', where: 'id = ?', whereArgs: [id]);
+    return await db.update('workout_entries', {
+      'isDeleted': 1,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<String>> getExerciseLibrary() async {
@@ -340,10 +393,64 @@ class DatabaseHelper {
     final db = await database;
     final maps = await db.query(
       'workout_entries',
-      where: 'date = ?',
+      where: 'date = ? AND isDeleted = 0',
       whereArgs: [date.toIso8601String()],
     );
     return maps.isNotEmpty;
+  }
+
+  Future<void> deduplicateEntries() async {
+    final db = await database;
+    final all = await getAllEntriesWithExercises(includeDeleted: false);
+    
+    final groups = <String, List<Map<String, dynamic>>>{};
+    for (final item in all) {
+      final entry = item['entry'] as WorkoutEntry;
+      final key = '${entry.date.toIso8601String()}_${entry.type}';
+      groups.putIfAbsent(key, () => []).add(item);
+    }
+
+    for (final group in groups.values) {
+      if (group.length > 1) {
+        group.sort((a, b) {
+          final eA = a['entry'] as WorkoutEntry;
+          final eB = b['entry'] as WorkoutEntry;
+          final isUuidA = eA.syncId != null && eA.syncId!.contains('-');
+          final isUuidB = eB.syncId != null && eB.syncId!.contains('-');
+          if (isUuidA && !isUuidB) return -1;
+          if (!isUuidA && isUuidB) return 1;
+          return (eB.id ?? 0).compareTo(eA.id ?? 0);
+        });
+
+        for (int i = 1; i < group.length; i++) {
+          final dup = group[i]['entry'] as WorkoutEntry;
+          if (dup.id != null) {
+            await db.delete('workout_entries', where: 'id = ?', whereArgs: [dup.id]);
+            await db.delete('exercise_logs', where: 'entryId = ?', whereArgs: [dup.id]);
+          }
+        }
+      }
+    }
+  }
+
+  Future<bool> hasExactWorkoutEntry(WorkoutEntry entry) async {
+    final db = await database;
+    
+    if (entry.syncId != null && entry.syncId!.isNotEmpty) {
+      final syncIdMaps = await db.query(
+        'workout_entries',
+        where: 'syncId = ?',
+        whereArgs: [entry.syncId],
+      );
+      if (syncIdMaps.isNotEmpty) return true;
+    }
+
+    final dateMaps = await db.query(
+      'workout_entries',
+      where: 'date = ? AND type = ?',
+      whereArgs: [entry.date.toIso8601String(), entry.type],
+    );
+    return dateMaps.isNotEmpty;
   }
 
   Future<void> addExerciseToLibraryFromSync(String name) async {
@@ -357,6 +464,49 @@ class DatabaseHelper {
     for (final exercise in exercises) {
       await db.insert('exercise_logs', {
         'entryId': entryId,
+        'name': exercise.name,
+        'weight': exercise.weight,
+        'unit': exercise.unit,
+        'reps': exercise.reps,
+      });
+    }
+  }
+
+  Future<void> updateEntryFromSyncBySyncId(WorkoutEntry entry, List<ExerciseLog> exercises) async {
+    final db = await database;
+    int? localId;
+
+    if (entry.syncId != null) {
+      final maps = await db.query('workout_entries', where: 'syncId = ?', whereArgs: [entry.syncId]);
+      if (maps.isNotEmpty) {
+        localId = maps.first['id'] as int;
+      }
+    }
+
+    if (localId == null) {
+      final maps = await db.query(
+        'workout_entries',
+        where: 'date = ? AND type = ?',
+        whereArgs: [entry.date.toIso8601String(), entry.type],
+      );
+      if (maps.isNotEmpty) {
+        localId = maps.first['id'] as int;
+      }
+    }
+
+    if (localId == null) return;
+    
+    await db.update(
+      'workout_entries',
+      entry.toMap()..remove('id'),
+      where: 'id = ?',
+      whereArgs: [localId],
+    );
+
+    await db.delete('exercise_logs', where: 'entryId = ?', whereArgs: [localId]);
+    for (final exercise in exercises) {
+      await db.insert('exercise_logs', {
+        'entryId': localId,
         'name': exercise.name,
         'weight': exercise.weight,
         'unit': exercise.unit,

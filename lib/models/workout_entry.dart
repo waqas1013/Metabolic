@@ -1,17 +1,27 @@
 class WorkoutEntry {
   final int? id;
+  final String? syncId;
   final DateTime date;
   final int energy;
   final int enjoyment;
   final int backComfort;
   final int difficulty;
   final String improvement;
-  final String type; // 'Gym', 'Walk', 'Badminton', 'Other'
+  final String type; // 'Gym', 'Walk', 'Badminton', 'Other', 'Rest'
   final double? distance; // in km
   final int? duration; // in minutes
+  final int? activeKcal;
+  final int? totalKcal;
+  final double? elevationGain;
+  final String? avgPace;
+  final int? avgHeartRate;
+  final String? effort; // 'Easy', 'Moderate', 'Hard'
+  final bool isDeleted;
+  final int? updatedAt;
 
   const WorkoutEntry({
     this.id,
+    this.syncId,
     required this.date,
     required this.energy,
     required this.enjoyment,
@@ -21,11 +31,20 @@ class WorkoutEntry {
     this.type = 'Gym',
     this.distance,
     this.duration,
+    this.activeKcal,
+    this.totalKcal,
+    this.elevationGain,
+    this.avgPace,
+    this.avgHeartRate,
+    this.effort,
+    this.isDeleted = false,
+    this.updatedAt,
   });
 
   Map<String, dynamic> toMap() {
     return {
       'id': id,
+      'syncId': syncId,
       'date': date.toIso8601String(),
       'energy': energy,
       'enjoyment': enjoyment,
@@ -35,12 +54,21 @@ class WorkoutEntry {
       'type': type,
       'distance': distance,
       'duration': duration,
+      'activeKcal': activeKcal,
+      'totalKcal': totalKcal,
+      'elevationGain': elevationGain,
+      'avgPace': avgPace,
+      'avgHeartRate': avgHeartRate,
+      'effort': effort,
+      'isDeleted': isDeleted ? 1 : 0,
+      'updatedAt': updatedAt ?? DateTime.now().millisecondsSinceEpoch,
     };
   }
 
   factory WorkoutEntry.fromMap(Map<String, dynamic> map) {
     return WorkoutEntry(
       id: map['id'] as int?,
+      syncId: map['syncId'] as String?,
       date: DateTime.parse(map['date'] as String),
       energy: map['energy'] as int,
       enjoyment: map['enjoyment'] as int,
@@ -50,11 +78,20 @@ class WorkoutEntry {
       type: map['type'] as String? ?? 'Gym',
       distance: (map['distance'] as num?)?.toDouble(),
       duration: map['duration'] as int?,
+      activeKcal: map['activeKcal'] as int?,
+      totalKcal: map['totalKcal'] as int?,
+      elevationGain: (map['elevationGain'] as num?)?.toDouble(),
+      avgPace: map['avgPace'] as String?,
+      avgHeartRate: map['avgHeartRate'] as int?,
+      effort: map['effort'] as String?,
+      isDeleted: (map['isDeleted'] as int? ?? 0) == 1,
+      updatedAt: map['updatedAt'] as int?,
     );
   }
 
   WorkoutEntry copyWith({
     int? id,
+    String? syncId,
     DateTime? date,
     int? energy,
     int? enjoyment,
@@ -64,9 +101,18 @@ class WorkoutEntry {
     String? type,
     double? distance,
     int? duration,
+    int? activeKcal,
+    int? totalKcal,
+    double? elevationGain,
+    String? avgPace,
+    int? avgHeartRate,
+    String? effort,
+    bool? isDeleted,
+    int? updatedAt,
   }) {
     return WorkoutEntry(
       id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
       date: date ?? this.date,
       energy: energy ?? this.energy,
       enjoyment: enjoyment ?? this.enjoyment,
@@ -76,6 +122,14 @@ class WorkoutEntry {
       type: type ?? this.type,
       distance: distance ?? this.distance,
       duration: duration ?? this.duration,
+      activeKcal: activeKcal ?? this.activeKcal,
+      totalKcal: totalKcal ?? this.totalKcal,
+      elevationGain: elevationGain ?? this.elevationGain,
+      avgPace: avgPace ?? this.avgPace,
+      avgHeartRate: avgHeartRate ?? this.avgHeartRate,
+      effort: effort ?? this.effort,
+      isDeleted: isDeleted ?? this.isDeleted,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 }

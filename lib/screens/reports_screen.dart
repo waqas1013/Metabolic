@@ -159,14 +159,20 @@ class ReportsScreenState extends State<ReportsScreen> {
         buf.writeln('  Rest Day 🛌');
       } else {
         // Distance / Duration for walks etc.
-        if (entry.distance != null || entry.duration != null) {
+        if (entry.distance != null || entry.duration != null || entry.totalKcal != null || entry.avgPace != null) {
           final parts = <String>[];
-          if (entry.distance != null) {
-            parts.add('Distance: ${entry.distance!.toStringAsFixed(1)} km');
-          }
+          if (entry.distance != null) parts.add('Distance: ${entry.distance!.toStringAsFixed(1)} km');
           if (entry.duration != null) {
-            parts.add('Duration: ${entry.duration} min');
+            final h = entry.duration! ~/ 60;
+            final m = entry.duration! % 60;
+            parts.add('Duration: ${h > 0 ? '${h}h ' : ''}${m}m');
           }
+          if (entry.activeKcal != null) parts.add('Active kcal: ${entry.activeKcal}');
+          if (entry.totalKcal != null) parts.add('Total kcal: ${entry.totalKcal}');
+          if (entry.avgPace != null && entry.avgPace!.isNotEmpty) parts.add('Pace: ${entry.avgPace}');
+          if (entry.elevationGain != null) parts.add('Elevation: ${entry.elevationGain!.toStringAsFixed(0)}m');
+          if (entry.avgHeartRate != null) parts.add('Avg HR: ${entry.avgHeartRate}');
+          if (entry.effort != null && entry.effort!.isNotEmpty) parts.add('Effort: ${entry.effort}');
           buf.writeln('  ${parts.join(' | ')}');
         }
 

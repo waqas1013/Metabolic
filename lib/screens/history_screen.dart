@@ -111,7 +111,7 @@ class HistoryScreenState extends State<HistoryScreen> {
   Future<void> _deleteEntry(WorkoutEntry entry) async {
     if (entry.id != null) {
       await DatabaseHelper().deleteEntry(entry.id!);
-      FirebaseHelper().deleteWorkoutFromCloud(entry.date).catchError((e) {
+      FirebaseHelper().deleteWorkoutFromCloud(entry).catchError((e) {
         debugPrint("Firebase delete error: $e");
       });
     }
@@ -371,7 +371,8 @@ class HistoryScreenState extends State<HistoryScreen> {
                       )
                     : RefreshIndicator(
                         onRefresh: () async {
-                          setState(() => _loadEntries());
+                          await FirebaseHelper().performSync();
+                          _loadEntries();
                         },
                         color: AppTheme.primary,
                         backgroundColor: AppTheme.surface,
@@ -426,7 +427,7 @@ class HistoryScreenState extends State<HistoryScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: _filterLabels.length,
-        separatorBuilder: (_, _a) => const SizedBox(width: 8),
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final label = _filterLabels[index];
           final isActive = _activeFilter == label;
@@ -641,19 +642,31 @@ class HistoryScreenState extends State<HistoryScreen> {
     final emoji = _workoutTypeEmoji(entry.type);
     final typeLabel = _workoutTypeLabel(entry.type);
 
+    String formatDuration(int mins) {
+      if (mins < 60) return '$mins min';
+      final h = mins ~/ 60;
+      final m = mins % 60;
+      return m == 0 ? '${h}h' : '${h}h ${m}m';
+    }
+
     // Build summary text
     String summary;
     if (entry.type == 'Walk') {
       final parts = <String>[];
       if (entry.distance != null) parts.add('${entry.distance} km');
-      if (entry.duration != null) parts.add('${entry.duration} min');
+      if (entry.duration != null) parts.add(formatDuration(entry.duration!));
+      if (entry.totalKcal != null) parts.add('${entry.totalKcal} kCal');
       summary = parts.isNotEmpty ? parts.join(' · ') : 'Walk';
     } else if (entry.type == 'Badminton') {
-      summary = entry.duration != null ? '${entry.duration} min' : 'Badminton';
+      final parts = <String>[];
+      if (entry.duration != null) parts.add(formatDuration(entry.duration!));
+      if (entry.totalKcal != null) parts.add('${entry.totalKcal} kCal');
+      summary = parts.isNotEmpty ? parts.join(' · ') : 'Badminton';
     } else if (entry.type == 'Other') {
       final parts = <String>[];
       if (entry.distance != null) parts.add('${entry.distance} km');
-      if (entry.duration != null) parts.add('${entry.duration} min');
+      if (entry.duration != null) parts.add(formatDuration(entry.duration!));
+      if (entry.totalKcal != null) parts.add('${entry.totalKcal} kCal');
       summary = parts.isNotEmpty ? parts.join(' · ') : 'Activity';
     } else if (entry.type == 'Rest') {
       summary = 'Rest Day';
