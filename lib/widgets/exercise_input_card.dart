@@ -28,7 +28,18 @@ class ExerciseInputCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: AppTheme.glassmorphismDecorationSubtle,
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.textMuted.withValues(alpha: 0.15)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           Container(
@@ -36,14 +47,14 @@ class ExerciseInputCard extends StatelessWidget {
             height: 24,
             decoration: BoxDecoration(
               gradient: AppTheme.primaryGradient,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Center(
               child: Text(
                 '${index + 1}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   fontSize: 11,
                 ),
               ),
@@ -65,7 +76,6 @@ class ExerciseInputCard extends StatelessWidget {
                 nameController.text = selection;
               },
               fieldViewBuilder: (BuildContext context, TextEditingController textEditingController, FocusNode focusNode, VoidCallback onFieldSubmitted) {
-                // Sync the controller with the parent nameController
                 if (textEditingController.text != nameController.text) {
                   textEditingController.text = nameController.text;
                 }
@@ -76,11 +86,13 @@ class ExerciseInputCard extends StatelessWidget {
                   controller: textEditingController,
                   focusNode: focusNode,
                   onSubmitted: (_) => onFieldSubmitted(),
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: TextStyle(color: AppTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'Exercise',
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                    hintStyle: TextStyle(color: AppTheme.textMuted),
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 8),
                   ),
@@ -95,19 +107,19 @@ class ExerciseInputCard extends StatelessWidget {
                       width: 160,
                       margin: const EdgeInsets.only(top: 4),
                       decoration: BoxDecoration(
-                        color: AppTheme.surface.withValues(alpha: 0.95),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                        color: AppTheme.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.textMuted.withValues(alpha: 0.2)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.3),
-                            blurRadius: 10,
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         child: ListView.builder(
                           padding: EdgeInsets.zero,
                           shrinkWrap: true,
@@ -122,14 +134,14 @@ class ExerciseInputCard extends StatelessWidget {
                                   border: Border(
                                     bottom: BorderSide(
                                       color: index < options.length - 1
-                                          ? Colors.white.withValues(alpha: 0.05)
+                                          ? AppTheme.textMuted.withValues(alpha: 0.1)
                                           : Colors.transparent,
                                     ),
                                   ),
                                 ),
                                 child: Text(
                                   option,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                                  style: TextStyle(color: AppTheme.textPrimary, fontSize: 12),
                                 ),
                               ),
                             );
@@ -148,11 +160,13 @@ class ExerciseInputCard extends StatelessWidget {
             child: TextField(
               controller: weightController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: AppTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
               decoration: InputDecoration(
                 hintText: 'Wt',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                hintStyle: TextStyle(color: AppTheme.textMuted),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
               ),
@@ -161,15 +175,15 @@ class ExerciseInputCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(6),
+              color: AppTheme.surfaceLight,
+              borderRadius: BorderRadius.circular(8),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: unit,
                 dropdownColor: AppTheme.surface,
-                style: const TextStyle(color: Colors.white, fontSize: 11),
-                icon: const Icon(Icons.arrow_drop_down, color: Colors.white54, size: 14),
+                style: TextStyle(color: AppTheme.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
+                icon: Icon(Icons.arrow_drop_down, color: AppTheme.textMuted, size: 14),
                 isDense: true,
                 items: const [
                   DropdownMenuItem(value: 'kg', child: Text('kg')),
@@ -185,11 +199,13 @@ class ExerciseInputCard extends StatelessWidget {
             child: TextField(
               controller: repsController,
               keyboardType: TextInputType.number,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: AppTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
               decoration: InputDecoration(
                 hintText: 'Reps',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                hintStyle: TextStyle(color: AppTheme.textMuted),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
               ),
@@ -202,8 +218,8 @@ class ExerciseInputCard extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: BoxDecoration(
-                color: AppTheme.error.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(6),
+                color: AppTheme.error.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(Icons.close, color: AppTheme.error, size: 14),
             ),

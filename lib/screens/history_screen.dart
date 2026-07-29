@@ -710,10 +710,10 @@ class HistoryScreenState extends State<HistoryScreen> {
             padding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppTheme.surface.withValues(alpha: 0.8),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.07),
+                color: Colors.white.withValues(alpha: 0.08),
               ),
             ),
             child: Column(
@@ -724,16 +724,16 @@ class HistoryScreenState extends State<HistoryScreen> {
                     // Type badge
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         gradient: AppTheme.primaryGradient,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         '$emoji $typeLabel',
                         style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
                       ),
@@ -745,7 +745,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppTheme.textPrimary,
                       ),
                     ),
                     const Spacer(),
@@ -754,12 +754,12 @@ class HistoryScreenState extends State<HistoryScreen> {
                       summary,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: AppTheme.textSecondary,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Icon(Icons.chevron_right,
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: AppTheme.textMuted,
                         size: 18),
                   ],
                 ),

@@ -440,27 +440,36 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       onTap: () => setState(() => _selectedType = type),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           gradient: selected ? AppTheme.primaryGradient : null,
-          color: selected ? null : Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? null : AppTheme.surfaceLight.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppTheme.primary : Colors.white.withValues(alpha: 0.1),
+            color: selected ? Colors.transparent : Colors.white.withValues(alpha: 0.08),
             width: 1,
           ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppTheme.primary.withValues(alpha: 0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(emoji, style: const TextStyle(fontSize: 16)),
-            const SizedBox(width: 4),
+            const SizedBox(width: 6),
             Text(
               type,
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                color: selected ? Colors.white : Colors.white70,
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                color: selected ? Colors.white : AppTheme.textSecondary,
               ),
             ),
           ],
@@ -475,14 +484,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 100,
+            expandedHeight: 90,
             floating: true,
             pinned: true,
+            backgroundColor: AppTheme.background,
             actions: [
               IconButton(
                 icon: const Icon(
                   Icons.account_circle_outlined,
-                  color: Colors.white70,
+                  color: AppTheme.textSecondary,
                 ),
                 onPressed: () {
                   _showAccountSettingsDialog(context);
@@ -496,13 +506,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   Icon(Icons.fitness_center, size: 20, color: AppTheme.primary),
                   SizedBox(width: 8),
                   Text('Metabolic',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary, letterSpacing: -0.3)),
                 ],
               ),
               background: Container(
-                decoration: const BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                ),
+                color: AppTheme.background,
               ),
             ),
           ),
@@ -522,14 +530,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       Text(
                         DateFormat('EEEE, MMMM d, yyyy').format(_selectedDate),
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                       const Spacer(),
                       Icon(Icons.edit,
-                          color: Colors.white.withValues(alpha: 0.4), size: 18),
+                          color: AppTheme.textMuted, size: 18),
                     ],
                   ),
                 ),
@@ -544,7 +552,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       const SizedBox(width: 10),
                       const Text(
                         'Weight',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
                       ),
                       const SizedBox(width: 12),
                       SizedBox(
@@ -552,30 +560,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         child: TextField(
                           controller: _bodyWeightController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: const TextStyle(color: Colors.white, fontSize: 16),
+                          style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
                           decoration: InputDecoration(
                             hintText: 'kg',
-                            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                            hintStyle: TextStyle(color: AppTheme.textMuted),
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppTheme.primary),
-                            ),
                           ),
                           onChanged: (_) => setState(() => _weightSaved = false),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Text('kg', style: TextStyle(color: Colors.white54, fontSize: 14)),
+                      const Text('kg', style: TextStyle(color: AppTheme.textMuted, fontSize: 14)),
                       const Spacer(),
                       SizedBox(
                         height: 32,
@@ -609,7 +605,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white70,
+                          color: AppTheme.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -906,9 +902,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             : const Text(
                                 'Save Workout 💾',
                                 style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
                                   color: Colors.white,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
                       ),
