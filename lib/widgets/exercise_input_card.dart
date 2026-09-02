@@ -156,7 +156,7 @@ class ExerciseInputCard extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           SizedBox(
-            width: 45,
+            width: 54,
             child: TextField(
               controller: weightController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -168,7 +168,7 @@ class ExerciseInputCard extends StatelessWidget {
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
               ),
             ),
           ),

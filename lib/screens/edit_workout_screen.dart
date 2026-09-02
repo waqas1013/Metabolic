@@ -77,7 +77,11 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
       for (final ex in widget.exercises) {
         _exerciseNameControllers.add(TextEditingController(text: ex.name));
         _exerciseWeightControllers.add(
-          TextEditingController(text: ex.weight > 0 ? ex.weight.toString() : ''),
+          TextEditingController(
+            text: ex.weight > 0
+                ? (ex.weight % 1 == 0 ? ex.weight.toInt().toString() : ex.weight.toString())
+                : '',
+          ),
         );
         _exerciseRepsControllers.add(
           TextEditingController(text: ex.reps > 0 ? ex.reps.toString() : ''),
@@ -180,7 +184,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
           if (name.isNotEmpty && (weightText.isNotEmpty || repsText.isNotEmpty)) {
             exercises.add(ExerciseLog(
               name: name,
-              weight: double.tryParse(weightText) ?? 0,
+              weight: double.tryParse(weightText.replaceAll(',', '.')) ?? 0,
               unit: _exerciseUnits[i],
               reps: int.tryParse(repsText) ?? 0,
             ));

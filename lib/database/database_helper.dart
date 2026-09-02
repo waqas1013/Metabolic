@@ -564,6 +564,21 @@ class DatabaseHelper {
     );
   }
 
+  Future<List<Map<String, dynamic>>> getRecentExercisesStats() async {
+    final db = await database;
+    // SQLite allows returning the values of the row that holds the MAX() value.
+    final maps = await db.rawQuery('''
+      SELECT el.name, el.weight, el.unit, el.reps, MAX(e.date) as lastDate
+      FROM exercise_logs el
+      JOIN workout_entries e ON el.entryId = e.id
+      WHERE e.isDeleted = 0
+      GROUP BY el.name
+      ORDER BY lastDate DESC
+      LIMIT 15
+    ''');
+    return maps;
+  }
+
   Future<void> close() async {
     final db = await database;
     db.close();
