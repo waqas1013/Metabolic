@@ -29,9 +29,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final _improvementController = TextEditingController();
 
   String _selectedType = 'Gym';
-  final _distanceController = TextEditingController(text: '10.0');
-  final _durationHoursController = TextEditingController(text: '1');
-  final _durationMinutesController = TextEditingController(text: '0');
+  final _distanceController = TextEditingController();
+  final _durationHoursController = TextEditingController();
+  final _durationMinutesController = TextEditingController();
   final _activeKcalController = TextEditingController();
   final _totalKcalController = TextEditingController();
   final _elevationGainController = TextEditingController();
@@ -308,9 +308,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       _backComfort = 0;
       _difficulty = 5;
       _selectedType = 'Gym';
-      _distanceController.text = '10.0';
-      _durationHoursController.text = '1';
-      _durationMinutesController.text = '0';
+      _distanceController.clear();
+      _durationHoursController.clear();
+      _durationMinutesController.clear();
       _activeKcalController.clear();
       _totalKcalController.clear();
       _elevationGainController.clear();
@@ -722,7 +722,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               Expanded(child: _buildMetricField('Elevation (m)', _elevationGainController, isDecimal: true)),
                               const SizedBox(width: 12),
                             ],
-                            Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isText: true)),
+                            Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
                             if (_selectedType != 'Walk') const SizedBox(width: 12),
                             if (_selectedType != 'Walk') Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
                           ],

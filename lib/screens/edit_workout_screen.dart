@@ -59,12 +59,17 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
       text: e.improvement == 'No notes' ? '' : e.improvement,
     );
     _distanceController = TextEditingController(
-      text: e.distance?.toString() ?? '10.0',
+      text: e.distance != null
+          ? (e.distance! % 1 == 0 ? e.distance!.toInt().toString() : e.distance!.toString())
+          : '',
     );
-    final h = (e.duration ?? 60) ~/ 60;
-    final m = (e.duration ?? 60) % 60;
-    _durationHoursController = TextEditingController(text: h.toString());
-    _durationMinutesController = TextEditingController(text: m.toString());
+    final dur = e.duration;
+    _durationHoursController = TextEditingController(
+      text: dur != null && dur > 0 ? (dur ~/ 60 > 0 ? (dur ~/ 60).toString() : '') : '',
+    );
+    _durationMinutesController = TextEditingController(
+      text: dur != null && dur > 0 ? (dur % 60 > 0 ? (dur % 60).toString() : '') : '',
+    );
     _activeKcalController = TextEditingController(text: e.activeKcal?.toString() ?? '');
     _totalKcalController = TextEditingController(text: e.totalKcal?.toString() ?? '');
     _elevationGainController = TextEditingController(text: e.elevationGain?.toString() ?? '');
@@ -424,7 +429,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                           Expanded(child: _buildMetricField('Elevation (m)', _elevationGainController, isDecimal: true)),
                           const SizedBox(width: 12),
                         ],
-                        Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isText: true)),
+                        Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
                         if (_selectedType != 'Walk') const SizedBox(width: 12),
                         if (_selectedType != 'Walk') Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
                       ],
