@@ -157,6 +157,30 @@ class ReportsScreenState extends State<ReportsScreen> {
 
       if (entry.type == 'Rest') {
         buf.writeln('  Rest Day 🛌');
+      } else if (entry.type == 'Swimming') {
+        final parts = <String>[];
+        if (entry.duration != null) {
+          final h = entry.duration! ~/ 60;
+          final m = entry.duration! % 60;
+          parts.add('Workout: ${h > 0 ? '${h}h ' : ''}${m}m');
+        }
+        if (entry.distance != null) {
+          parts.add('Distance: ${entry.distance! % 1 == 0 ? entry.distance!.toInt() : entry.distance}m');
+        }
+        if (entry.activeKcal != null) parts.add('Active kcal: ${entry.activeKcal}');
+        if (entry.totalKcal != null) parts.add('Total kcal: ${entry.totalKcal}');
+        if (entry.avgPace != null && entry.avgPace!.isNotEmpty) parts.add('Pace: ${entry.avgPace}');
+        if (entry.avgHeartRate != null) parts.add('Avg HR: ${entry.avgHeartRate}');
+        if (entry.laps != null) parts.add('Laps: ${entry.laps}');
+        if (entry.poolLength != null) {
+          parts.add('Pool: ${entry.poolLength! % 1 == 0 ? entry.poolLength!.toInt() : entry.poolLength}m');
+        }
+        if (parts.isNotEmpty) {
+          buf.writeln('  ${parts.join(' | ')}');
+        }
+
+        buf.writeln(
+            '  Energy: ${entry.energy} | Enjoyment: ${entry.enjoyment} | Difficulty: ${entry.difficulty} | Back: ${entry.backComfort}');
       } else {
         // Distance / Duration for walks etc.
         if (entry.distance != null || entry.duration != null || entry.totalKcal != null || entry.avgPace != null) {

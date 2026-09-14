@@ -31,7 +31,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 13,
+      version: 14,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -57,6 +57,9 @@ class DatabaseHelper {
         avgPace TEXT,
         avgHeartRate INTEGER,
         effort TEXT,
+        laps INTEGER,
+        poolLength REAL,
+        elapsedTime INTEGER,
         isDeleted INTEGER NOT NULL DEFAULT 0,
         updatedAt INTEGER NOT NULL DEFAULT 0
       )
@@ -265,6 +268,11 @@ class DatabaseHelper {
     }
     if (oldVersion < 13) {
       await db.execute("ALTER TABLE workout_entries ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0");
+    }
+    if (oldVersion < 14) {
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN laps INTEGER");
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN poolLength REAL");
+      await db.execute("ALTER TABLE workout_entries ADD COLUMN elapsedTime INTEGER");
     }
   }
 

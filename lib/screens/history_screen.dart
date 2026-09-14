@@ -36,7 +36,7 @@ class HistoryScreenState extends State<HistoryScreen> {
     'Strength',
     'Walk',
     'Badminton',
-    'Other',
+    'Swimming',
     'Rest',
   ];
 
@@ -45,7 +45,7 @@ class HistoryScreenState extends State<HistoryScreen> {
     'Strength': '🏋️',
     'Walk': '🚶',
     'Badminton': '🏸',
-    'Other': '🏃',
+    'Swimming': '🏊',
     'Rest': '🛌',
   };
 
@@ -238,6 +238,8 @@ class HistoryScreenState extends State<HistoryScreen> {
         return '🚶';
       case 'Badminton':
         return '🏸';
+      case 'Swimming':
+        return '🏊';
       case 'Other':
         return '🏃';
       case 'Rest':
@@ -253,6 +255,8 @@ class HistoryScreenState extends State<HistoryScreen> {
         return 'Walk';
       case 'Badminton':
         return 'Badminton';
+      case 'Swimming':
+        return 'Swimming';
       case 'Other':
         return 'Cardio';
       case 'Gym':
@@ -662,6 +666,13 @@ class HistoryScreenState extends State<HistoryScreen> {
       if (entry.duration != null) parts.add(formatDuration(entry.duration!));
       if (entry.totalKcal != null) parts.add('${entry.totalKcal} kCal');
       summary = parts.isNotEmpty ? parts.join(' · ') : 'Badminton';
+    } else if (entry.type == 'Swimming') {
+      final parts = <String>[];
+      if (entry.distance != null) parts.add('${entry.distance! % 1 == 0 ? entry.distance!.toInt() : entry.distance}m');
+      if (entry.duration != null) parts.add(formatDuration(entry.duration!));
+      if (entry.laps != null) parts.add('${entry.laps} laps');
+      if (entry.activeKcal != null) parts.add('${entry.activeKcal} kCal');
+      summary = parts.isNotEmpty ? parts.join(' · ') : 'Swimming';
     } else if (entry.type == 'Other') {
       final parts = <String>[];
       if (entry.distance != null) parts.add('${entry.distance} km');

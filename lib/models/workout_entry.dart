@@ -7,15 +7,18 @@ class WorkoutEntry {
   final int backComfort;
   final int difficulty;
   final String improvement;
-  final String type; // 'Gym', 'Walk', 'Badminton', 'Other', 'Rest'
-  final double? distance; // in km
-  final int? duration; // in minutes
+  final String type; // 'Gym', 'Walk', 'Badminton', 'Swimming', 'Rest'
+  final double? distance; // in km (or meters for swimming)
+  final int? duration; // in minutes (active workout time)
   final int? activeKcal;
   final int? totalKcal;
   final double? elevationGain;
   final String? avgPace;
   final int? avgHeartRate;
   final String? effort; // 'Easy', 'Moderate', 'Hard'
+  final int? laps;
+  final double? poolLength;
+  final int? elapsedTime; // in minutes
   final bool isDeleted;
   final int? updatedAt;
 
@@ -37,6 +40,9 @@ class WorkoutEntry {
     this.avgPace,
     this.avgHeartRate,
     this.effort,
+    this.laps,
+    this.poolLength,
+    this.elapsedTime,
     this.isDeleted = false,
     this.updatedAt,
   });
@@ -60,6 +66,9 @@ class WorkoutEntry {
       'avgPace': avgPace,
       'avgHeartRate': avgHeartRate,
       'effort': effort,
+      'laps': laps,
+      'poolLength': poolLength,
+      'elapsedTime': elapsedTime,
       'isDeleted': isDeleted ? 1 : 0,
       'updatedAt': updatedAt ?? DateTime.now().millisecondsSinceEpoch,
     };
@@ -84,6 +93,9 @@ class WorkoutEntry {
       avgPace: map['avgPace'] as String?,
       avgHeartRate: map['avgHeartRate'] as int?,
       effort: map['effort'] as String?,
+      laps: map['laps'] as int?,
+      poolLength: (map['poolLength'] as num?)?.toDouble(),
+      elapsedTime: map['elapsedTime'] as int?,
       isDeleted: (map['isDeleted'] as int? ?? 0) == 1,
       updatedAt: map['updatedAt'] as int?,
     );
@@ -107,6 +119,9 @@ class WorkoutEntry {
     String? avgPace,
     int? avgHeartRate,
     String? effort,
+    int? laps,
+    double? poolLength,
+    int? elapsedTime,
     bool? isDeleted,
     int? updatedAt,
   }) {
@@ -128,6 +143,9 @@ class WorkoutEntry {
       avgPace: avgPace ?? this.avgPace,
       avgHeartRate: avgHeartRate ?? this.avgHeartRate,
       effort: effort ?? this.effort,
+      laps: laps ?? this.laps,
+      poolLength: poolLength ?? this.poolLength,
+      elapsedTime: elapsedTime ?? this.elapsedTime,
       isDeleted: isDeleted ?? this.isDeleted,
       updatedAt: updatedAt ?? this.updatedAt,
     );

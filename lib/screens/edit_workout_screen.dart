@@ -36,6 +36,8 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
   late TextEditingController _elevationGainController;
   late TextEditingController _avgPaceController;
   late TextEditingController _avgHeartRateController;
+  late TextEditingController _lapsController;
+  late TextEditingController _poolLengthController;
   String? _selectedEffort;
 
   final List<TextEditingController> _exerciseNameControllers = [];
@@ -45,6 +47,18 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
 
   bool _isSaving = false;
   List<String> _exerciseSuggestions = [];
+
+  void _updateSwimmingDistance() {
+    if (_selectedType != 'Swimming') return;
+    final laps = int.tryParse(_lapsController.text.trim());
+    final pool = double.tryParse(_poolLengthController.text.trim().replaceAll(',', '.'));
+    if (laps != null && laps > 0 && pool != null && pool > 0) {
+      final totalMeters = laps * pool;
+      _distanceController.text = totalMeters % 1 == 0
+          ? totalMeters.toInt().toString()
+          : totalMeters.toStringAsFixed(1);
+    }
+  }
 
   @override
   void initState() {
@@ -70,6 +84,16 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     _durationMinutesController = TextEditingController(
       text: dur != null && dur > 0 ? (dur % 60 > 0 ? (dur % 60).toString() : '') : '',
     );
+    _lapsController = TextEditingController(
+      text: e.laps?.toString() ?? '',
+    );
+    _poolLengthController = TextEditingController(
+      text: e.poolLength != null
+          ? (e.poolLength! % 1 == 0 ? e.poolLength!.toInt().toString() : e.poolLength!.toString())
+          : '',
+    );
+    _lapsController.addListener(_updateSwimmingDistance);
+    _poolLengthController.addListener(_updateSwimmingDistance);
     _activeKcalController = TextEditingController(text: e.activeKcal?.toString() ?? '');
     _totalKcalController = TextEditingController(text: e.totalKcal?.toString() ?? '');
     _elevationGainController = TextEditingController(text: e.elevationGain?.toString() ?? '');
@@ -116,6 +140,8 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     _elevationGainController.dispose();
     _avgPaceController.dispose();
     _avgHeartRateController.dispose();
+    _lapsController.dispose();
+    _poolLengthController.dispose();
     for (final c in _exerciseNameControllers) {
       c.dispose();
     }
@@ -164,14 +190,24 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
       String? effort;
       final exercises = <ExerciseLog>[];
 
-      if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Other') {
-        if (_selectedType == 'Walk' || _selectedType == 'Other') {
+      int? laps;
+      double? poolLength;
+      int? elapsedTime;
+
+      if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Swimming') {
+        if (_selectedType == 'Walk' || _selectedType == 'Swimming') {
           distance = double.tryParse(_distanceController.text.replaceAll(',', '.'));
         }
         final hours = int.tryParse(_durationHoursController.text) ?? 0;
         final mins = int.tryParse(_durationMinutesController.text) ?? 0;
         duration = hours * 60 + mins;
         if (duration == 0) duration = null;
+
+        if (_selectedType == 'Swimming') {
+          laps = int.tryParse(_lapsController.text.trim());
+          poolLength = double.tryParse(_poolLengthController.text.trim().replaceAll(',', '.'));
+        }
+
         activeKcal = int.tryParse(_activeKcalController.text);
         totalKcal = int.tryParse(_totalKcalController.text);
         if (_selectedType == 'Walk') {
@@ -180,7 +216,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
         final paceText = _avgPaceController.text.trim();
         avgPace = paceText.isNotEmpty ? paceText : null;
         avgHeartRate = int.tryParse(_avgHeartRateController.text);
-        effort = _selectedEffort;
+        effort = _selectedType == 'Swimming' ? null : _selectedEffort;
       } else {
         for (int i = 0; i < _exerciseNameControllers.length; i++) {
           final name = _exerciseNameControllers[i].text.trim();
@@ -214,6 +250,9 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
         avgPace: avgPace,
         avgHeartRate: avgHeartRate,
         effort: effort,
+        laps: laps,
+        poolLength: poolLength,
+        elapsedTime: elapsedTime,
       );
 
       await DatabaseHelper().updateEntry(updatedEntry, exercises);
@@ -324,7 +363,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                       _buildTypeChip('Gym', '🏋️'),
                       _buildTypeChip('Walk', '🚶'),
                       _buildTypeChip('Badminton', '🏸'),
-                      _buildTypeChip('Other', '🏃'),
+                      _buildTypeChip('Swimming', '🏊'),
                       _buildTypeChip('Rest', '🛌'),
                     ],
                   ),
@@ -377,7 +416,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
               const SizedBox(height: 16),
             ],
 
-            if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Other') ...[
+            if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Swimming') ...[
               GlassmorphismCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,7 +428,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                               ? '🚶 Walk Details'
                               : _selectedType == 'Badminton'
                                   ? '🏸 Badminton Details'
-                                  : '🏃 Activity Details',
+                                  : '🏊 Swimming Details',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -399,72 +438,117 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    if (_selectedType == 'Walk' || _selectedType == 'Other') ...[
+                    if (_selectedType == 'Swimming') ...[
+                      // 1. Workout Time
                       Row(
                         children: [
-                          Expanded(child: _buildMetricField('Distance (km)', _distanceController, isDecimal: true)),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    Row(
-                      children: [
-                        Expanded(child: _buildMetricField('Duration (Hrs)', _durationHoursController)),
-                        const SizedBox(width: 12),
-                        Expanded(child: _buildMetricField('Duration (Mins)', _durationMinutesController)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(child: _buildMetricField('Active kCal', _activeKcalController)),
-                        const SizedBox(width: 12),
-                        Expanded(child: _buildMetricField('Total kCal', _totalKcalController)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        if (_selectedType == 'Walk') ...[
-                          Expanded(child: _buildMetricField('Elevation (m)', _elevationGainController, isDecimal: true)),
+                          Expanded(child: _buildMetricField('Workout Time (Hrs)', _durationHoursController)),
                           const SizedBox(width: 12),
+                          Expanded(child: _buildMetricField('Workout Time (Mins)', _durationMinutesController)),
                         ],
-                        Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
-                        if (_selectedType != 'Walk') const SizedBox(width: 12),
-                        if (_selectedType != 'Walk') Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
+                      ),
+                      const SizedBox(height: 12),
+                      // 2. Distance
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Distance (m)', _distanceController, isDecimal: true)),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 3. Active Calories & Total Kilocalories
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Active kCal', _activeKcalController)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildMetricField('Total kCal', _totalKcalController)),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 4. Avg Pace & Avg Heart Rate
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // 5. Laps & Pool Length
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Laps', _lapsController)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildMetricField('Pool Length (m)', _poolLengthController, isDecimal: true)),
+                        ],
+                      ),
+                    ] else ...[
+                      if (_selectedType == 'Walk') ...[
+                        Row(
+                          children: [
+                            Expanded(child: _buildMetricField('Distance (km)', _distanceController, isDecimal: true)),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
                       ],
-                    ),
-                    if (_selectedType == 'Walk') ...[
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Duration (Hrs)', _durationHoursController)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildMetricField('Duration (Mins)', _durationMinutesController)),
+                        ],
+                      ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
-                          const Spacer(),
+                          Expanded(child: _buildMetricField('Active kCal', _activeKcalController)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildMetricField('Total kCal', _totalKcalController)),
                         ],
                       ),
-                    ],
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Effort',
-                      style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: ['Easy', 'Moderate', 'Hard'].map((e) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(e),
-                          selected: _selectedEffort == e,
-                          onSelected: (sel) => setState(() => _selectedEffort = sel ? e : null),
-                          selectedColor: AppTheme.primary,
-                          backgroundColor: Colors.white.withValues(alpha: 0.1),
-                          labelStyle: TextStyle(
-                            color: _selectedEffort == e ? Colors.white : Colors.white70,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          if (_selectedType == 'Walk') ...[
+                            Expanded(child: _buildMetricField('Elevation (m)', _elevationGainController, isDecimal: true)),
+                            const SizedBox(width: 12),
+                          ],
+                          Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
+                          if (_selectedType != 'Walk') const SizedBox(width: 12),
+                          if (_selectedType != 'Walk') Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
+                        ],
+                      ),
+                      if (_selectedType == 'Walk') ...[
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
+                            const Spacer(),
+                          ],
                         ),
-                      )).toList(),
-                    ),
+                      ],
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Effort',
+                        style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: ['Easy', 'Moderate', 'Hard'].map((e) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(e),
+                            selected: _selectedEffort == e,
+                            onSelected: (sel) => setState(() => _selectedEffort = sel ? e : null),
+                            selectedColor: AppTheme.primary,
+                            backgroundColor: Colors.white.withValues(alpha: 0.1),
+                            labelStyle: TextStyle(
+                              color: _selectedEffort == e ? Colors.white : Colors.white70,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        )).toList(),
+                      ),
+                    ],
                   ],
                 ),
               ),

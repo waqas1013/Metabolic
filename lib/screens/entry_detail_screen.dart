@@ -285,7 +285,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
             const SizedBox(height: 16),
 
             // Activity / Exercises details card
-            if (entry.type == 'Walk' || entry.type == 'Badminton' || entry.type == 'Other')
+            if (entry.type == 'Walk' || entry.type == 'Badminton' || entry.type == 'Swimming' || entry.type == 'Other')
               GlassmorphismCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +297,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                               ? '🚶 Walk Details'
                               : entry.type == 'Badminton'
                                   ? '🏸 Badminton Details'
-                                  : '🏃 Activity Details',
+                                  : entry.type == 'Swimming'
+                                      ? '🏊 Swimming Details'
+                                      : '🏃 Activity Details',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -312,14 +314,25 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                       runSpacing: 16,
                       alignment: WrapAlignment.center,
                       children: [
-                        if (entry.distance != null) _buildActivityMetric('Distance', '${entry.distance} km'),
-                        if (entry.duration != null) _buildActivityMetric('Duration', _formatDuration(entry.duration!)),
-                        if (entry.activeKcal != null) _buildActivityMetric('Active kCal', '${entry.activeKcal}'),
-                        if (entry.totalKcal != null) _buildActivityMetric('Total kCal', '${entry.totalKcal}'),
-                        if (entry.elevationGain != null) _buildActivityMetric('Elevation', '${entry.elevationGain} m'),
-                        if (entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
-                        if (entry.avgHeartRate != null) _buildActivityMetric('Avg HR', '${entry.avgHeartRate} bpm'),
-                        if (entry.effort != null && entry.effort!.isNotEmpty) _buildActivityMetric('Effort', entry.effort!),
+                        if (entry.type == 'Swimming') ...[
+                          if (entry.duration != null) _buildActivityMetric('Workout Time', _formatDuration(entry.duration!)),
+                          if (entry.distance != null) _buildActivityMetric('Distance', '${entry.distance! % 1 == 0 ? entry.distance!.toInt() : entry.distance} m'),
+                          if (entry.activeKcal != null) _buildActivityMetric('Active kCal', '${entry.activeKcal}'),
+                          if (entry.totalKcal != null) _buildActivityMetric('Total kCal', '${entry.totalKcal}'),
+                          if (entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
+                          if (entry.avgHeartRate != null) _buildActivityMetric('Avg HR', '${entry.avgHeartRate} bpm'),
+                          if (entry.laps != null) _buildActivityMetric('Laps', '${entry.laps}'),
+                          if (entry.poolLength != null) _buildActivityMetric('Pool Length', '${entry.poolLength! % 1 == 0 ? entry.poolLength!.toInt() : entry.poolLength} m'),
+                        ] else ...[
+                          if (entry.distance != null) _buildActivityMetric('Distance', '${entry.distance} km'),
+                          if (entry.duration != null) _buildActivityMetric('Duration', _formatDuration(entry.duration!)),
+                          if (entry.activeKcal != null) _buildActivityMetric('Active kCal', '${entry.activeKcal}'),
+                          if (entry.totalKcal != null) _buildActivityMetric('Total kCal', '${entry.totalKcal}'),
+                          if (entry.elevationGain != null) _buildActivityMetric('Elevation', '${entry.elevationGain} m'),
+                          if (entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
+                          if (entry.avgHeartRate != null) _buildActivityMetric('Avg HR', '${entry.avgHeartRate} bpm'),
+                          if (entry.effort != null && entry.effort!.isNotEmpty) _buildActivityMetric('Effort', entry.effort!),
+                        ],
                       ],
                     ),
                   ],

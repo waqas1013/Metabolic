@@ -156,6 +156,9 @@ class FirebaseHelper {
       avgPace: data['avgPace'] as String?,
       avgHeartRate: data['avgHeartRate'] as int?,
       effort: data['effort'] as String?,
+      laps: data['laps'] as int?,
+      poolLength: (data['poolLength'] as num?)?.toDouble(),
+      elapsedTime: data['elapsedTime'] as int?,
       isDeleted: data['isDeleted'] as bool? ?? false,
       updatedAt: data['updatedAt'] as int? ?? DateTime.now().millisecondsSinceEpoch,
     );
@@ -204,6 +207,9 @@ class FirebaseHelper {
       'avgPace': entry.avgPace,
       'avgHeartRate': entry.avgHeartRate,
       'effort': entry.effort,
+      'laps': entry.laps,
+      'poolLength': entry.poolLength,
+      'elapsedTime': entry.elapsedTime,
       'isDeleted': entry.isDeleted,
       'updatedAt': entry.updatedAt ?? DateTime.now().millisecondsSinceEpoch,
       'exercises': exercises.map((e) => {
