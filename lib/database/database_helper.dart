@@ -31,7 +31,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 14,
+      version: 15,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -104,6 +104,7 @@ class DatabaseHelper {
       'Standard or Incline Push-ups',
       'Assisted Pull-ups',
       'Lat Pulldown Machine',
+      'Chest Press Machine',
       'Glute Bridges',
       'Cable Face Pulls',
       'Bird-Dog',
@@ -273,6 +274,9 @@ class DatabaseHelper {
       await db.execute("ALTER TABLE workout_entries ADD COLUMN laps INTEGER");
       await db.execute("ALTER TABLE workout_entries ADD COLUMN poolLength REAL");
       await db.execute("ALTER TABLE workout_entries ADD COLUMN elapsedTime INTEGER");
+    }
+    if (oldVersion < 15) {
+      await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', ['Chest Press Machine']);
     }
   }
 
@@ -485,6 +489,7 @@ class DatabaseHelper {
       'Standard or Incline Push-ups',
       'Assisted Pull-ups',
       'Lat Pulldown Machine',
+      'Chest Press Machine',
       'Glute Bridges',
       'Cable Face Pulls',
       'Bird-Dog',
