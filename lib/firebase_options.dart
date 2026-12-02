@@ -44,10 +44,10 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCuztjGIxM3YxLZyBkvZlGuBTKn8E0wWYs',
-    appId: '1:899082501797:ios:553e8f8639b80e741d974c',
+    appId: '1:899082501797:ios:fad69f5d36c60ef71d974c',
     messagingSenderId: '899082501797',
     projectId: 'metabolic-waqas',
     storageBucket: 'metabolic-waqas.firebasestorage.app',
-    iosBundleId: 'com.waqas.workoutJournal',
+    iosBundleId: 'com.wapps.metabolic',
   );
 }

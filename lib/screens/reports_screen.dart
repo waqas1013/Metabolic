@@ -100,43 +100,53 @@ class ReportsScreenState extends State<ReportsScreen> {
     final dateRangeStr =
         '${DateFormat('MMM d').format(_currentWeekStart)} – ${DateFormat('MMM d, yyyy').format(weekEnd)}';
 
-    if (currentWeekData.isEmpty) {
+    final currentWeekWeights = _allWeights.where((w) {
+      final d = DateTime(w.date.year, w.date.month, w.date.day);
+      return !d.isBefore(_currentWeekStart) && !d.isAfter(weekEnd);
+    }).toList();
+
+    if (currentWeekData.isEmpty && currentWeekWeights.isEmpty) {
       return 'WEEKLY WORKOUT SUMMARY\n'
           '📅 $dateRangeStr\n'
           '━━━━━━━━━━━━━━━━━━━━━━━━━\n\n'
-          'No sessions recorded this week.';
+          'No sessions or weight recorded this week.';
     }
-
-    // --- Aggregate counts and totals ---
-    final typeCounts = <String, int>{};
-    double totalEnergy = 0;
-    double totalEnjoyment = 0;
-    double totalDifficulty = 0;
-    double totalBack = 0;
-    final totalSessions = currentWeekData.length;
-
-    int activeSessions = 0;
-    for (var d in currentWeekData) {
-      final entry = d['entry'] as WorkoutEntry;
-      typeCounts[entry.type] = (typeCounts[entry.type] ?? 0) + 1;
-      if (entry.type != 'Rest') {
-        activeSessions++;
-        totalEnergy += entry.energy;
-        totalEnjoyment += entry.enjoyment;
-        totalDifficulty += entry.difficulty;
-        totalBack += entry.backComfort;
-      }
-    }
-
-    final typeString =
-        typeCounts.entries.map((e) => '${e.key}: ${e.value}').join(', ');
 
     // --- Build report text ---
     final buf = StringBuffer();
     buf.writeln('WEEKLY WORKOUT SUMMARY');
     buf.writeln('📅 $dateRangeStr');
     buf.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━\n');
-    buf.writeln('🏋️ Total Sessions: $totalSessions ($typeString)\n');
+
+    if (currentWeekData.isEmpty) {
+      buf.writeln('No workout sessions recorded this week.\n');
+      buf.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━\n');
+    } else {
+      // --- Aggregate counts and totals ---
+      final typeCounts = <String, int>{};
+      double totalEnergy = 0;
+      double totalEnjoyment = 0;
+      double totalDifficulty = 0;
+      double totalBack = 0;
+      final totalSessions = currentWeekData.length;
+
+      int activeSessions = 0;
+      for (var d in currentWeekData) {
+        final entry = d['entry'] as WorkoutEntry;
+        typeCounts[entry.type] = (typeCounts[entry.type] ?? 0) + 1;
+        if (entry.type != 'Rest') {
+          activeSessions++;
+          totalEnergy += entry.energy;
+          totalEnjoyment += entry.enjoyment;
+          totalDifficulty += entry.difficulty;
+          totalBack += entry.backComfort;
+        }
+      }
+
+      final typeString =
+          typeCounts.entries.map((e) => '${e.key}: ${e.value}').join(', ');
+
+      buf.writeln('🏋️ Total Sessions: $totalSessions ($typeString)\n');
 
     buf.writeln('📈 SCALE REFERENCE (1–10):');
     buf.writeln('* Energy: 1 = exhausted, 10 = fully energized');
@@ -171,10 +181,6 @@ class ReportsScreenState extends State<ReportsScreen> {
         if (entry.totalKcal != null) parts.add('Total kcal: ${entry.totalKcal}');
         if (entry.avgPace != null && entry.avgPace!.isNotEmpty) parts.add('Pace: ${entry.avgPace}');
         if (entry.avgHeartRate != null) parts.add('Avg HR: ${entry.avgHeartRate}');
-        if (entry.laps != null) parts.add('Laps: ${entry.laps}');
-        if (entry.poolLength != null) {
-          parts.add('Pool: ${entry.poolLength! % 1 == 0 ? entry.poolLength!.toInt() : entry.poolLength}m');
-        }
         if (parts.isNotEmpty) {
           buf.writeln('  ${parts.join(' | ')}');
         }
@@ -278,14 +284,14 @@ class ReportsScreenState extends State<ReportsScreen> {
         }
       }
     }
-
     buf.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━\n');
-
-    // --- Weight Tracking Section ---
-    buf.writeln(_generateWeightSection());
-
-    return buf.toString();
   }
+
+  // --- Weight Tracking Section ---
+  buf.writeln(_generateWeightSection());
+
+  return buf.toString();
+}
 
   String _generateWeightSection() {
     final weekEnd = _currentWeekStart.add(const Duration(days: 6));
@@ -455,6 +461,23 @@ class ReportsScreenState extends State<ReportsScreen> {
         '${DateFormat('MMM d').format(_currentWeekStart)} – ${DateFormat('MMM d, yyyy').format(weekEnd)}';
     final currentWeekData = _entriesForWeek(_currentWeekStart);
     final sessionsCount = currentWeekData.length;
+    final currentWeekWeights = _allWeights.where((w) {
+      final d = DateTime(w.date.year, w.date.month, w.date.day);
+      return !d.isBefore(_currentWeekStart) && !d.isAfter(weekEnd);
+    }).toList();
+    final weightCount = currentWeekWeights.length;
+
+    String subtitle;
+    if (sessionsCount == 0 && weightCount == 0) {
+      subtitle = '0 sessions';
+    } else if (sessionsCount == 0) {
+      subtitle = '$weightCount weight ${weightCount == 1 ? 'entry' : 'entries'}';
+    } else if (weightCount == 0) {
+      subtitle = '$sessionsCount ${sessionsCount == 1 ? 'session' : 'sessions'}';
+    } else {
+      subtitle = '$sessionsCount ${sessionsCount == 1 ? 'session' : 'sessions'} · $weightCount ${weightCount == 1 ? 'weight' : 'weights'}';
+    }
+
     final reportText = _generateReportText();
 
     return Scaffold(
@@ -498,7 +521,7 @@ class ReportsScreenState extends State<ReportsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '$sessionsCount sessions',
+                        subtitle,
                         style: const TextStyle(
                             fontSize: 14, color: AppTheme.primary),
                       ),

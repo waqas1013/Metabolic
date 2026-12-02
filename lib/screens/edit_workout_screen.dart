@@ -36,8 +36,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
   late TextEditingController _elevationGainController;
   late TextEditingController _avgPaceController;
   late TextEditingController _avgHeartRateController;
-  late TextEditingController _lapsController;
-  late TextEditingController _poolLengthController;
   String? _selectedEffort;
 
   final List<TextEditingController> _exerciseNameControllers = [];
@@ -47,18 +45,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
 
   bool _isSaving = false;
   List<String> _exerciseSuggestions = [];
-
-  void _updateSwimmingDistance() {
-    if (_selectedType != 'Swimming') return;
-    final laps = int.tryParse(_lapsController.text.trim());
-    final pool = double.tryParse(_poolLengthController.text.trim().replaceAll(',', '.'));
-    if (laps != null && laps > 0 && pool != null && pool > 0) {
-      final totalMeters = laps * pool;
-      _distanceController.text = totalMeters % 1 == 0
-          ? totalMeters.toInt().toString()
-          : totalMeters.toStringAsFixed(1);
-    }
-  }
 
   @override
   void initState() {
@@ -84,16 +70,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     _durationMinutesController = TextEditingController(
       text: dur != null && dur > 0 ? (dur % 60 > 0 ? (dur % 60).toString() : '') : '',
     );
-    _lapsController = TextEditingController(
-      text: e.laps?.toString() ?? '',
-    );
-    _poolLengthController = TextEditingController(
-      text: e.poolLength != null
-          ? (e.poolLength! % 1 == 0 ? e.poolLength!.toInt().toString() : e.poolLength!.toString())
-          : '',
-    );
-    _lapsController.addListener(_updateSwimmingDistance);
-    _poolLengthController.addListener(_updateSwimmingDistance);
     _activeKcalController = TextEditingController(text: e.activeKcal?.toString() ?? '');
     _totalKcalController = TextEditingController(text: e.totalKcal?.toString() ?? '');
     _elevationGainController = TextEditingController(text: e.elevationGain?.toString() ?? '');
@@ -140,8 +116,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     _elevationGainController.dispose();
     _avgPaceController.dispose();
     _avgHeartRateController.dispose();
-    _lapsController.dispose();
-    _poolLengthController.dispose();
     for (final c in _exerciseNameControllers) {
       c.dispose();
     }
@@ -190,10 +164,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
       String? effort;
       final exercises = <ExerciseLog>[];
 
-      int? laps;
-      double? poolLength;
-      int? elapsedTime;
-
       if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Swimming') {
         if (_selectedType == 'Walk' || _selectedType == 'Swimming') {
           distance = double.tryParse(_distanceController.text.replaceAll(',', '.'));
@@ -202,11 +172,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
         final mins = int.tryParse(_durationMinutesController.text) ?? 0;
         duration = hours * 60 + mins;
         if (duration == 0) duration = null;
-
-        if (_selectedType == 'Swimming') {
-          laps = int.tryParse(_lapsController.text.trim());
-          poolLength = double.tryParse(_poolLengthController.text.trim().replaceAll(',', '.'));
-        }
 
         activeKcal = int.tryParse(_activeKcalController.text);
         totalKcal = int.tryParse(_totalKcalController.text);
@@ -250,9 +215,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
         avgPace: avgPace,
         avgHeartRate: avgHeartRate,
         effort: effort,
-        laps: laps,
-        poolLength: poolLength,
-        elapsedTime: elapsedTime,
       );
 
       await DatabaseHelper().updateEntry(updatedEntry, exercises);
@@ -470,15 +432,6 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                           Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
                           const SizedBox(width: 12),
                           Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // 5. Laps & Pool Length
-                      Row(
-                        children: [
-                          Expanded(child: _buildMetricField('Laps', _lapsController)),
-                          const SizedBox(width: 12),
-                          Expanded(child: _buildMetricField('Pool Length (m)', _poolLengthController, isDecimal: true)),
                         ],
                       ),
                     ] else ...[

@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.waqas.workoutJournal</string>
+	<string>com.wapps.metabolic</string>
 	<key>PROJECT_ID</key>
 	<string>metabolic-waqas</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:899082501797:ios:553e8f8639b80e741d974c</string>
+	<string>1:899082501797:ios:fad69f5d36c60ef71d974c</string>
 </dict>
 </plist>

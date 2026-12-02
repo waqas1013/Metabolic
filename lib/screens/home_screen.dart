@@ -37,8 +37,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final _elevationGainController = TextEditingController();
   final _avgPaceController = TextEditingController();
   final _avgHeartRateController = TextEditingController();
-  final _lapsController = TextEditingController();
-  final _poolLengthController = TextEditingController();
   String? _selectedEffort;
 
   final List<TextEditingController> _exerciseNameControllers = [];
@@ -55,23 +53,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final _bodyWeightController = TextEditingController();
   bool _weightSaved = false;
 
-  void _updateSwimmingDistance() {
-    if (_selectedType != 'Swimming') return;
-    final laps = int.tryParse(_lapsController.text.trim());
-    final pool = double.tryParse(_poolLengthController.text.trim().replaceAll(',', '.'));
-    if (laps != null && laps > 0 && pool != null && pool > 0) {
-      final totalMeters = laps * pool;
-      _distanceController.text = totalMeters % 1 == 0
-          ? totalMeters.toInt().toString()
-          : totalMeters.toStringAsFixed(1);
-    }
-  }
-
   @override
   void initState() {
     super.initState();
-    _lapsController.addListener(_updateSwimmingDistance);
-    _poolLengthController.addListener(_updateSwimmingDistance);
     _addExercise(); // start with one exercise row
     _loadSuggestions();
     _loadWeightForDate(_selectedDate);
@@ -103,8 +87,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _elevationGainController.dispose();
     _avgPaceController.dispose();
     _avgHeartRateController.dispose();
-    _lapsController.dispose();
-    _poolLengthController.dispose();
     for (final c in _exerciseNameControllers) {
       c.dispose();
     }
@@ -225,10 +207,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       String? effort;
       final exercises = <ExerciseLog>[];
 
-      int? laps;
-      double? poolLength;
-      int? elapsedTime;
-
       if (_selectedType == 'Walk' || _selectedType == 'Badminton' || _selectedType == 'Swimming') {
         if (_selectedType == 'Walk' || _selectedType == 'Swimming') {
           distance = double.tryParse(_distanceController.text.replaceAll(',', '.'));
@@ -237,11 +215,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         final mins = int.tryParse(_durationMinutesController.text) ?? 0;
         duration = hours * 60 + mins;
         if (duration == 0) duration = null;
-
-        if (_selectedType == 'Swimming') {
-          laps = int.tryParse(_lapsController.text.trim());
-          poolLength = double.tryParse(_poolLengthController.text.trim().replaceAll(',', '.'));
-        }
 
         activeKcal = int.tryParse(_activeKcalController.text);
         totalKcal = int.tryParse(_totalKcalController.text);
@@ -288,9 +261,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         avgPace: avgPace,
         avgHeartRate: avgHeartRate,
         effort: effort,
-        laps: laps,
-        poolLength: poolLength,
-        elapsedTime: elapsedTime,
       );
 
       final entryId = await DatabaseHelper().insertEntry(entry, exercises);
@@ -347,8 +317,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       _elevationGainController.clear();
       _avgPaceController.clear();
       _avgHeartRateController.clear();
-      _lapsController.clear();
-      _poolLengthController.clear();
       _selectedEffort = null;
       _improvementController.clear();
       for (final c in _exerciseNameControllers) {
@@ -757,15 +725,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
                               const SizedBox(width: 12),
                               Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          // 5. Laps & Pool Length
-                          Row(
-                            children: [
-                              Expanded(child: _buildMetricField('Laps', _lapsController)),
-                              const SizedBox(width: 12),
-                              Expanded(child: _buildMetricField('Pool Length (m)', _poolLengthController, isDecimal: true)),
                             ],
                           ),
                         ] else ...[

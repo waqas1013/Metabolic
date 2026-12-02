@@ -321,8 +321,6 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                           if (entry.totalKcal != null) _buildActivityMetric('Total kCal', '${entry.totalKcal}'),
                           if (entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
                           if (entry.avgHeartRate != null) _buildActivityMetric('Avg HR', '${entry.avgHeartRate} bpm'),
-                          if (entry.laps != null) _buildActivityMetric('Laps', '${entry.laps}'),
-                          if (entry.poolLength != null) _buildActivityMetric('Pool Length', '${entry.poolLength! % 1 == 0 ? entry.poolLength!.toInt() : entry.poolLength} m'),
                         ] else ...[
                           if (entry.distance != null) _buildActivityMetric('Distance', '${entry.distance} km'),
                           if (entry.duration != null) _buildActivityMetric('Duration', _formatDuration(entry.duration!)),

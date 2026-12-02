@@ -1,7 +1,7 @@
 name: metabolic
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.11.5
@@ -33,6 +33,8 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+  config:
+    enable-swift-package-manager: false
 
 dependency_overrides:
   path_provider_foundation: 2.5.1

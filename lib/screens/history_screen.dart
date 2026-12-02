@@ -670,7 +670,6 @@ class HistoryScreenState extends State<HistoryScreen> {
       final parts = <String>[];
       if (entry.distance != null) parts.add('${entry.distance! % 1 == 0 ? entry.distance!.toInt() : entry.distance}m');
       if (entry.duration != null) parts.add(formatDuration(entry.duration!));
-      if (entry.laps != null) parts.add('${entry.laps} laps');
       if (entry.activeKcal != null) parts.add('${entry.activeKcal} kCal');
       summary = parts.isNotEmpty ? parts.join(' · ') : 'Swimming';
     } else if (entry.type == 'Other') {
