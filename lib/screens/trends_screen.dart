@@ -59,20 +59,20 @@ class TrendsScreenState extends State<TrendsScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
           if (_weights.isEmpty)
-            Center(
+            const Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
+                padding: EdgeInsets.symmetric(vertical: 20),
                 child: Text(
                   'No body weight logged yet.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
                 ),
               ),
             )
@@ -86,16 +86,16 @@ class TrendsScreenState extends State<TrendsScreen> {
                   style: const TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
+                const Text(
                   'kg (Current)',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: AppTheme.textSecondary,
                   ),
                 ),
                 const Spacer(),
@@ -163,8 +163,8 @@ class TrendsScreenState extends State<TrendsScreen> {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          getDrawingHorizontalLine: (value) => FlLine(
-            color: Colors.white.withValues(alpha: 0.05),
+          getDrawingHorizontalLine: (value) => const FlLine(
+            color: AppTheme.border,
             strokeWidth: 1,
           ),
         ),
@@ -180,9 +180,9 @@ class TrendsScreenState extends State<TrendsScreen> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     DateFormat('M/d').format(date),
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 10,
-                      color: Colors.white.withValues(alpha: 0.4),
+                      color: AppTheme.textMuted,
                     ),
                   ),
                 );
@@ -195,9 +195,9 @@ class TrendsScreenState extends State<TrendsScreen> {
               reservedSize: 36,
               getTitlesWidget: (value, meta) => Text(
                 value.toInt().toString(),
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 10,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: AppTheme.textMuted,
                 ),
               ),
             ),
@@ -224,14 +224,14 @@ class TrendsScreenState extends State<TrendsScreen> {
                 radius: 4,
                 color: AppTheme.primary,
                 strokeWidth: 2,
-                strokeColor: Colors.white.withValues(alpha: 0.3),
+                strokeColor: AppTheme.surface,
               ),
             ),
             belowBarData: BarAreaData(
               show: true,
               gradient: LinearGradient(
                 colors: [
-                  AppTheme.primary.withValues(alpha: 0.3),
+                  AppTheme.primary.withValues(alpha: 0.22),
                   AppTheme.primary.withValues(alpha: 0.0),
                 ],
                 begin: Alignment.topCenter,
@@ -242,7 +242,7 @@ class TrendsScreenState extends State<TrendsScreen> {
         ],
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => AppTheme.surface.withValues(alpha: 0.9),
+            getTooltipColor: (_) => AppTheme.textPrimary.withValues(alpha: 0.92),
             getTooltipItems: (touchedSpots) {
               return touchedSpots.map((spot) {
                 final date = _weights[spot.x.toInt()].date;
@@ -272,27 +272,27 @@ class TrendsScreenState extends State<TrendsScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(
+          const Text(
             'Quick reference for your most recent exercises.',
             style: TextStyle(
               fontSize: 13,
-              color: Colors.white.withValues(alpha: 0.5),
+              color: AppTheme.textSecondary,
             ),
           ),
           const SizedBox(height: 16),
           if (_recentExercises.isEmpty)
-            Center(
+            const Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
+                padding: EdgeInsets.symmetric(vertical: 20),
                 child: Text(
                   'No exercises logged yet.',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
                 ),
               ),
             )
@@ -301,8 +301,8 @@ class TrendsScreenState extends State<TrendsScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _recentExercises.length,
-              separatorBuilder: (context, index) => Divider(
-                color: Colors.white.withValues(alpha: 0.05),
+              separatorBuilder: (context, index) => const Divider(
+                color: AppTheme.border,
                 height: 1,
               ),
               itemBuilder: (context, index) {
@@ -331,16 +331,16 @@ class TrendsScreenState extends State<TrendsScreen> {
                               ex['name'],
                               style: const TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               timeText,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 12,
-                                color: Colors.white.withValues(alpha: 0.4),
+                                color: AppTheme.textMuted,
                               ),
                             ),
                           ],

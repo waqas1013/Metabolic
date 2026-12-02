@@ -248,10 +248,10 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           gradient: selected ? AppTheme.primaryGradient : null,
-          color: selected ? null : Colors.white.withValues(alpha: 0.05),
+          color: selected ? null : AppTheme.surfaceLight.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppTheme.primary : Colors.white.withValues(alpha: 0.1),
+            color: selected ? Colors.transparent : AppTheme.border,
             width: 1,
           ),
         ),
@@ -264,8 +264,8 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
               type,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                color: selected ? Colors.white : Colors.white70,
+                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                color: selected ? Colors.white : AppTheme.textSecondary,
               ),
             ),
           ],
@@ -288,7 +288,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                   ? const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: AppTheme.primary, strokeWidth: 2),
                     )
                   : const Icon(Icons.check, color: AppTheme.success),
               label: Text(
@@ -314,7 +314,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white70,
+                      color: AppTheme.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -394,7 +394,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppTheme.textPrimary,
                           ),
                         ),
                       ],
@@ -482,7 +482,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                       const SizedBox(height: 16),
                       const Text(
                         'Effort',
-                        style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
+                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -493,9 +493,12 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                             selected: _selectedEffort == e,
                             onSelected: (sel) => setState(() => _selectedEffort = sel ? e : null),
                             selectedColor: AppTheme.primary,
-                            backgroundColor: Colors.white.withValues(alpha: 0.1),
+                            backgroundColor: AppTheme.surfaceLight,
+                            side: BorderSide(
+                              color: _selectedEffort == e ? AppTheme.primary : AppTheme.border,
+                            ),
                             labelStyle: TextStyle(
-                              color: _selectedEffort == e ? Colors.white : Colors.white70,
+                              color: _selectedEffort == e ? Colors.white : AppTheme.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -515,7 +518,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppTheme.textPrimary,
                     ),
                   ),
                   const Spacer(),
@@ -573,7 +576,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                     ],
@@ -582,24 +585,24 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                   TextField(
                     controller: _improvementController,
                     maxLines: 3,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'e.g., Better form, felt tired, nice weather...',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                      hintStyle: const TextStyle(color: AppTheme.textMuted),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                        borderSide: const BorderSide(color: AppTheme.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                        borderSide: const BorderSide(color: AppTheme.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: AppTheme.primary),
                       ),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.03),
+                      fillColor: AppTheme.surfaceLight.withValues(alpha: 0.5),
                       contentPadding: const EdgeInsets.all(14),
                     ),
                   ),
@@ -621,24 +624,24 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
+          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
           keyboardType: isText ? TextInputType.text : (isDecimal ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.number),
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.04),
+            fillColor: AppTheme.surfaceLight.withValues(alpha: 0.55),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: const BorderSide(color: AppTheme.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: const BorderSide(color: AppTheme.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),

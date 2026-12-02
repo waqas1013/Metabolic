@@ -25,7 +25,7 @@ class MetabolicApp extends StatelessWidget {
     return MaterialApp(
       title: 'Metabolic',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
@@ -92,12 +92,19 @@ class _MainNavigationState extends State<MainNavigation> {
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
             color: AppTheme.surface,
-            border: Border(
+            border: const Border(
               top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: AppTheme.border,
                 width: 1,
               ),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.textPrimary.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, -3),
+              ),
+            ],
           ),
           child: BottomNavigationBar(
             type: BottomNavigationBarType.fixed,

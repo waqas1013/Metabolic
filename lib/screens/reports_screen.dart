@@ -416,19 +416,19 @@ class ReportsScreenState extends State<ReportsScreen> {
           _buildMetricColumn(
             '⚖️ Weekly Average',
             currentAvg != null ? '${currentAvg.toStringAsFixed(1)} kg' : '-',
-            Colors.white,
+            AppTheme.textPrimary,
           ),
-          Container(width: 1, height: 36, color: Colors.white.withValues(alpha: 0.1)),
+          Container(width: 1, height: 36, color: AppTheme.border),
           _buildMetricColumn(
             '📉 Total Weight Lost',
             totalLost != null ? '${totalLost > 0 ? '+' : ''}${totalLost.toStringAsFixed(1)} kg' : '-',
-            totalLost != null && totalLost < 0 ? AppTheme.success : (totalLost != null && totalLost > 0 ? AppTheme.error : Colors.white),
+            totalLost != null && totalLost < 0 ? AppTheme.success : (totalLost != null && totalLost > 0 ? AppTheme.error : AppTheme.textPrimary),
           ),
-          Container(width: 1, height: 36, color: Colors.white.withValues(alpha: 0.1)),
+          Container(width: 1, height: 36, color: AppTheme.border),
           _buildMetricColumn(
             '📊 Weekly Change',
             weeklyChange != null ? '${weeklyChange > 0 ? '+' : ''}${weeklyChange.toStringAsFixed(1)} kg' : '-',
-            weeklyChange != null && weeklyChange < 0 ? AppTheme.success : (weeklyChange != null && weeklyChange > 0 ? AppTheme.error : Colors.white),
+            weeklyChange != null && weeklyChange < 0 ? AppTheme.success : (weeklyChange != null && weeklyChange > 0 ? AppTheme.error : AppTheme.textPrimary),
           ),
         ],
       ),
@@ -438,7 +438,7 @@ class ReportsScreenState extends State<ReportsScreen> {
   Widget _buildMetricColumn(String label, String value, Color valueColor) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: Colors.white54)),
+        Text(label, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
         const SizedBox(height: 4),
         Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: valueColor)),
       ],
@@ -493,7 +493,7 @@ class ReportsScreenState extends State<ReportsScreen> {
           ],
         ),
         centerTitle: true,
-        backgroundColor: AppTheme.surface,
+        backgroundColor: AppTheme.background,
         elevation: 0,
       ),
       body: Column(
@@ -556,7 +556,7 @@ class ReportsScreenState extends State<ReportsScreen> {
                     fontFamily: 'monospace',
                     fontSize: 13,
                     height: 1.5,
-                    color: Colors.white70,
+                    color: AppTheme.textPrimary,
                   ),
                 ),
               ),

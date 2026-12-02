@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:metabolic/theme/app_theme.dart';
 
@@ -20,32 +19,29 @@ class GlassmorphismCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final baseDecoration = subtle
+        ? AppTheme.glassmorphismDecorationSubtle
+        : AppTheme.glassmorphismDecoration.copyWith(
+            border: border ?? AppTheme.glassmorphismDecoration.border,
+          );
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+        decoration: baseDecoration.copyWith(
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: subtle ? 0.15 : 0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
+              color: AppTheme.textPrimary.withValues(alpha: subtle ? 0.025 : 0.055),
+              blurRadius: subtle ? 10 : 18,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              decoration: subtle
-                  ? AppTheme.glassmorphismDecorationSubtle
-                  : AppTheme.glassmorphismDecoration.copyWith(
-                      border: border ?? AppTheme.glassmorphismDecoration.border,
-                    ),
-              padding: padding,
-              child: child,
-            ),
+          borderRadius: BorderRadius.circular(subtle ? 16 : 20),
+          child: Padding(
+            padding: padding,
+            child: child,
           ),
         ),
       ),

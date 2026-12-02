@@ -62,9 +62,9 @@ class ScoreBadge extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 10,
-            color: Colors.white.withValues(alpha: 0.6),
+            color: AppTheme.textSecondary,
             fontWeight: FontWeight.w500,
           ),
         ),

@@ -1,47 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Style Option 2 Faded: Muted Dusty Sunset Coral & Soft Lavender (Elegant Soft Dark Theme)
+/// Morning Studio Theme: Warm Alabaster Linen, Botanical Eucalyptus Teal & Sunrise Terracotta
 class AppTheme {
-  // Color constants - Style 2 Faded: Soft Dusty Coral & Lavender
-  static const Color background = Color(0xFF0F0C18);
-  static const Color surface = Color(0xFF1A1626);
-  static const Color surfaceLight = Color(0xFF262035);
-  static const Color primary = Color(0xFFEF7965); // Soft Dusty Sunset Coral
-  static const Color secondary = Color(0xFFA87CCB); // Soft Lavender Violet
-  static const Color accent = Color(0xFFF4B258); // Soft Warm Peach Amber
-  static const Color error = Color(0xFFE85F75); // Soft Rose Crimson
-  static const Color success = Color(0xFF4EBA8F); // Soft Mint Green
-  static const Color warning = Color(0xFFF4B258); // Soft Warm Amber
-  static const Color textPrimary = Colors.white;
-  static const Color textSecondary = Color(0xFF9EA3B5); // Muted Slate Grey
-  static const Color textMuted = Color(0xFF6E7385);
+  // Warm, soothing, eye-friendly wellness palette
+  static const Color background = Color(0xFFF4F1EA); // Warm Alabaster Linen
+  static const Color surface = Color(0xFFFFFFFF); // Crisp Elevated Card White
+  static const Color surfaceLight = Color(0xFFECE8DF); // Soft Warm Sand
+  static const Color border = Color(0xFFE3DDD2); // Warm Stone Hairline
+
+  static const Color primary = Color(0xFF0E8A72); // Botanical Eucalyptus Teal
+  static const Color primaryDark = Color(0xFF0A6E5B); // Deep Vitality Teal
+  static const Color secondary = Color(0xFFE06D4F); // Warm Sunrise Terracotta
+  static const Color accent = Color(0xFFD9932B); // Warm Honey Amber
+  static const Color error = Color(0xFFD64C5B); // Soft Rose Crimson
+  static const Color success = Color(0xFF169C6F); // Fresh Botanical Green
+  static const Color warning = Color(0xFFD98A2B); // Warm Golden Amber
+
+  static const Color textPrimary = Color(0xFF1B2420); // Deep Forest Charcoal
+  static const Color textSecondary = Color(0xFF56655F); // Muted Slate Sage
+  static const Color textMuted = Color(0xFF8A9691); // Warm Pebble
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primary, Color(0xFFD9557C)],
+    colors: [Color(0xFF139B80), Color(0xFF0B7A68)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient accentGradient = LinearGradient(
-    colors: [secondary, Color(0xFF5B8DEF)],
+    colors: [Color(0xFFE87B5E), Color(0xFFD95F43)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient cardGradient = LinearGradient(
-    colors: [Color(0xFF1E192D), Color(0xFF141020)],
+    colors: [Color(0xFFFFFFFF), Color(0xFFFAF8F4)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
   static BoxDecoration get glassmorphismDecoration => BoxDecoration(
-        color: surface.withValues(alpha: 0.75),
+        color: surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
+        border: Border.all(color: border, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: textPrimary.withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -49,22 +54,26 @@ class AppTheme {
       );
 
   static BoxDecoration get glassmorphismDecorationSubtle => BoxDecoration(
-        color: surfaceLight.withValues(alpha: 0.4),
+        color: surfaceLight.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05), width: 1),
+        border: Border.all(color: border, width: 1),
       );
 
-  static ThemeData get darkTheme {
-    final textTheme = GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme);
+  static ThemeData get lightTheme {
+    final textTheme = GoogleFonts.outfitTextTheme(ThemeData.light().textTheme);
     return ThemeData(
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: background,
       primaryColor: primary,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: const ColorScheme.light(
         primary: primary,
+        onPrimary: Colors.white,
         secondary: secondary,
+        onSecondary: Colors.white,
         surface: surface,
+        onSurface: textPrimary,
         error: error,
+        onError: Colors.white,
       ),
       textTheme: textTheme.copyWith(
         headlineLarge: textTheme.headlineLarge?.copyWith(
@@ -87,8 +96,10 @@ class AppTheme {
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         titleTextStyle: GoogleFonts.outfit(
           fontSize: 21,
           fontWeight: FontWeight.w800,
@@ -98,38 +109,46 @@ class AppTheme {
         iconTheme: const IconThemeData(color: textPrimary),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Color(0xFF141020),
+        backgroundColor: surface,
         selectedItemColor: primary,
         unselectedItemColor: textMuted,
         type: BottomNavigationBarType.fixed,
-        elevation: 12,
-        selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        unselectedLabelStyle: TextStyle(fontSize: 12),
+        elevation: 0,
+        selectedLabelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: surfaceLight,
-        contentTextStyle: GoogleFonts.outfit(color: textPrimary),
+        backgroundColor: textPrimary,
+        contentTextStyle: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         behavior: SnackBarBehavior.floating,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceLight.withValues(alpha: 0.5),
+        fillColor: surfaceLight.withValues(alpha: 0.65),
+        hintStyle: const TextStyle(color: textMuted),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: const BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          borderSide: const BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: primary, width: 1.5),
         ),
       ),
+      dividerTheme: const DividerThemeData(
+        color: border,
+        thickness: 1,
+      ),
     );
   }
+
+  // Alias kept for backwards compatibility
+  static ThemeData get darkTheme => lightTheme;
 
   /// Returns a color based on a normalized score [0..1].
   /// If inverted (for back comfort), low = green, high = red.

@@ -131,9 +131,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
+            colorScheme: const ColorScheme.light(
               primary: AppTheme.primary,
+              onPrimary: Colors.white,
               surface: AppTheme.surface,
+              onSurface: AppTheme.textPrimary,
             ),
           ),
           child: child!,
@@ -280,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 Text('Workout logged! ${_selectedType == 'Walk' ? '🚶' : _selectedType == 'Badminton' ? '🏸' : _selectedType == 'Swimming' ? '🏊' : _selectedType == 'Rest' ? '🛌' : '💪'}'),
               ],
             ),
-            backgroundColor: AppTheme.surface,
+            backgroundColor: AppTheme.textPrimary,
           ),
         );
         _resetForm();
@@ -352,7 +354,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               SizedBox(width: 10),
               Text(
                 'Account',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -362,17 +364,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             children: [
               const Text(
                 'Sync Status: Backed Up ✅',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Text(
                 'Signed in as: $email',
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Your workouts and weights are automatically synced to the cloud.',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
               ),
               const SizedBox(height: 16),
               Center(
@@ -413,7 +415,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close', style: TextStyle(color: Colors.white54)),
+              child: const Text('Close', style: TextStyle(color: AppTheme.textSecondary)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -444,16 +446,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           gradient: selected ? AppTheme.primaryGradient : null,
-          color: selected ? null : AppTheme.surfaceLight.withValues(alpha: 0.5),
+          color: selected ? null : AppTheme.surfaceLight.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? Colors.transparent : Colors.white.withValues(alpha: 0.08),
+            color: selected ? Colors.transparent : AppTheme.border,
             width: 1,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppTheme.primary.withValues(alpha: 0.35),
+                    color: AppTheme.primary.withValues(alpha: 0.25),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -687,7 +689,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: AppTheme.textPrimary,
                               ),
                             ),
                           ],
@@ -775,7 +777,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           const SizedBox(height: 16),
                           const Text(
                             'Effort',
-                            style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
+                            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
                           ),
                           const SizedBox(height: 8),
                           Row(
@@ -786,9 +788,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 selected: _selectedEffort == e,
                                 onSelected: (sel) => setState(() => _selectedEffort = sel ? e : null),
                                 selectedColor: AppTheme.primary,
-                                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                                backgroundColor: AppTheme.surfaceLight,
+                                side: BorderSide(
+                                  color: _selectedEffort == e ? AppTheme.primary : AppTheme.border,
+                                ),
                                 labelStyle: TextStyle(
-                                  color: _selectedEffort == e ? Colors.white : Colors.white70,
+                                  color: _selectedEffort == e ? Colors.white : AppTheme.textSecondary,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -808,7 +813,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                       const Spacer(),
@@ -867,7 +872,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: AppTheme.textPrimary,
                             ),
                           ),
                         ],
@@ -876,21 +881,19 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       TextField(
                         controller: _improvementController,
                         maxLines: 3,
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                        style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
                         decoration: InputDecoration(
                           hintText:
                               'e.g., Better form, felt tired, nice weather...',
                           hintStyle:
-                              TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                              const TextStyle(color: AppTheme.textMuted),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.1)),
+                            borderSide: const BorderSide(color: AppTheme.border),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.1)),
+                            borderSide: const BorderSide(color: AppTheme.border),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -898,7 +901,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 const BorderSide(color: AppTheme.primary),
                           ),
                           filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.03),
+                          fillColor: AppTheme.surfaceLight.withValues(alpha: 0.5),
                           contentPadding: const EdgeInsets.all(14),
                         ),
                       ),
@@ -965,24 +968,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
+          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
           keyboardType: isText ? TextInputType.text : (isDecimal ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.number),
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.04),
+            fillColor: AppTheme.surfaceLight.withValues(alpha: 0.55),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: const BorderSide(color: AppTheme.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: const BorderSide(color: AppTheme.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),

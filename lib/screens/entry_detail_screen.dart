@@ -40,13 +40,13 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         backgroundColor: AppTheme.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete Workout?',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold)),
         content: const Text('This action cannot be undone.',
-            style: TextStyle(color: Colors.white70)),
+            style: TextStyle(color: AppTheme.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -108,7 +108,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                   label,
                   style: const TextStyle(
                     fontSize: 14,
-                    color: Colors.white70,
+                    color: AppTheme.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -117,7 +117,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: value / maxValue,
-                    backgroundColor: Colors.white.withValues(alpha: 0.08),
+                    backgroundColor: AppTheme.surfaceLight,
                     valueColor: AlwaysStoppedAnimation(color),
                     minHeight: 6,
                   ),
@@ -136,9 +136,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           ),
           Text(
             '/$maxValue',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.3),
+              color: AppTheme.textMuted,
             ),
           ),
         ],
@@ -162,7 +162,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Colors.white54),
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
@@ -197,7 +197,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           title: Text(DateFormat('EEEE, MMM d').format(entry.date)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_outlined, color: Colors.white70),
+            icon: const Icon(Icons.edit_outlined, color: AppTheme.textSecondary),
             onPressed: () => _editEntry(context),
           ),
           IconButton(
@@ -264,7 +264,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                     ],
@@ -272,9 +272,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                   const SizedBox(height: 12),
                   Text(
                     entry.improvement,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 15,
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: AppTheme.textSecondary,
                       height: 1.5,
                     ),
                   ),
@@ -303,7 +303,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppTheme.textPrimary,
                           ),
                         ),
                       ],
@@ -350,7 +350,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppTheme.textPrimary,
                           ),
                         ),
                       ],
@@ -365,7 +365,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.04),
+                          color: AppTheme.surfaceLight.withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -394,8 +394,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                                 ex.name,
                                 style: const TextStyle(
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textPrimary,
                                 ),
                               ),
                             ),
@@ -417,9 +417,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                                       const SizedBox(width: 2),
                                       Text(
                                         ex.unit,
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           fontSize: 11,
-                                          color: Colors.white.withValues(alpha: 0.5),
+                                          color: AppTheme.textMuted,
                                         ),
                                       ),
                                     ],

@@ -116,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               height: 350,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.primary.withValues(alpha: 0.15),
+                color: AppTheme.primary.withValues(alpha: 0.12),
               ),
             ),
           ),
@@ -128,7 +128,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               height: 350,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.secondary.withValues(alpha: 0.15),
+                color: AppTheme.secondary.withValues(alpha: 0.10),
               ),
             ),
           ),
@@ -166,7 +166,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white54,
+                              color: AppTheme.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 36),
@@ -176,14 +176,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             autocorrect: false,
-                            style: const TextStyle(color: Colors.white),
+                            style: const TextStyle(color: AppTheme.textPrimary),
                             decoration: InputDecoration(
                               labelText: 'Email',
-                              labelStyle: const TextStyle(color: Colors.white54),
-                              prefixIcon: const Icon(Icons.email_outlined, color: Colors.white38, size: 20),
+                              labelStyle: const TextStyle(color: AppTheme.textSecondary),
+                              prefixIcon: const Icon(Icons.email_outlined, color: AppTheme.textMuted, size: 20),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                                borderSide: const BorderSide(color: AppTheme.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -198,7 +198,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 borderSide: const BorderSide(color: AppTheme.error, width: 1.5),
                               ),
                               filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.04),
+                              fillColor: AppTheme.surfaceLight.withValues(alpha: 0.55),
                             ),
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) {
@@ -216,15 +216,15 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
-                            style: const TextStyle(color: Colors.white),
+                            style: const TextStyle(color: AppTheme.textPrimary),
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              labelStyle: const TextStyle(color: Colors.white54),
-                              prefixIcon: const Icon(Icons.lock_outline, color: Colors.white38, size: 20),
+                              labelStyle: const TextStyle(color: AppTheme.textSecondary),
+                              prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.textMuted, size: 20),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: Colors.white38,
+                                  color: AppTheme.textMuted,
                                   size: 20,
                                 ),
                                 onPressed: () {
@@ -233,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                                borderSide: const BorderSide(color: AppTheme.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -248,7 +248,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 borderSide: const BorderSide(color: AppTheme.error, width: 1.5),
                               ),
                               filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.04),
+                              fillColor: AppTheme.surfaceLight.withValues(alpha: 0.55),
                             ),
                             validator: (val) {
                               if (val == null || val.isEmpty) {
@@ -336,7 +336,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 _isSignUp
                                     ? 'Already have an account?'
                                     : "Don't have an account?",
-                                style: const TextStyle(color: Colors.white38, fontSize: 13),
+                                style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                               ),
                               TextButton(
                                 onPressed: _isLoading

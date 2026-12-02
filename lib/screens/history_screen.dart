@@ -127,14 +127,14 @@ class HistoryScreenState extends State<HistoryScreen> {
         backgroundColor: AppTheme.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete Workout?',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold)),
         content: const Text('This action cannot be undone.',
-            style: TextStyle(color: Colors.white70)),
+            style: TextStyle(color: AppTheme.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child:
-                const Text('Cancel', style: TextStyle(color: Colors.white54)),
+                const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -164,7 +164,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: AppTheme.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -174,7 +174,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -202,7 +202,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                       ),
                       title: Text(month,
                           style: const TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.textPrimary,
                               fontWeight: FontWeight.w500)),
                       onTap: () {
                         Navigator.pop(ctx);
@@ -318,22 +318,22 @@ class HistoryScreenState extends State<HistoryScreen> {
                 children: [
                   Icon(Icons.fitness_center,
                       size: 80,
-                      color: Colors.white.withValues(alpha: 0.15)),
+                      color: AppTheme.textMuted.withValues(alpha: 0.35)),
                   const SizedBox(height: 20),
-                  Text(
+                  const Text(
                     'No workouts logged yet',
                     style: TextStyle(
                       fontSize: 18,
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textSecondary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  const Text(
                     'Start by logging your first workout!',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white.withValues(alpha: 0.25),
+                      color: AppTheme.textMuted,
                     ),
                   ),
                 ],
@@ -367,9 +367,9 @@ class HistoryScreenState extends State<HistoryScreen> {
                     ? Center(
                         child: Text(
                           'No $_activeFilter workouts found',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 16,
-                            color: Colors.white.withValues(alpha: 0.4),
+                            color: AppTheme.textSecondary,
                           ),
                         ),
                       )
@@ -451,14 +451,10 @@ class HistoryScreenState extends State<HistoryScreen> {
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 gradient: isActive ? AppTheme.primaryGradient : null,
-                color: isActive
-                    ? null
-                    : Colors.white.withValues(alpha: 0.06),
+                color: isActive ? null : AppTheme.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isActive
-                      ? Colors.transparent
-                      : Colors.white.withValues(alpha: 0.1),
+                  color: isActive ? Colors.transparent : AppTheme.border,
                 ),
               ),
               child: Row(
@@ -472,7 +468,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                           isActive ? FontWeight.w700 : FontWeight.w500,
                       color: isActive
                           ? Colors.white
-                          : Colors.white.withValues(alpha: 0.6),
+                          : AppTheme.textSecondary,
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -482,7 +478,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                     decoration: BoxDecoration(
                       color: isActive
                           ? Colors.white.withValues(alpha: 0.25)
-                          : Colors.white.withValues(alpha: 0.08),
+                          : AppTheme.surfaceLight,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -492,7 +488,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                         fontWeight: FontWeight.w600,
                         color: isActive
                             ? Colors.white
-                            : Colors.white.withValues(alpha: 0.4),
+                            : AppTheme.textMuted,
                       ),
                     ),
                   ),
@@ -547,15 +543,15 @@ class HistoryScreenState extends State<HistoryScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  AppTheme.secondary.withValues(alpha: 0.15),
-                  AppTheme.accent.withValues(alpha: 0.08),
+                  AppTheme.primary.withValues(alpha: 0.10),
+                  AppTheme.secondary.withValues(alpha: 0.06),
                 ],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: AppTheme.secondary.withValues(alpha: 0.2),
+                color: AppTheme.primary.withValues(alpha: 0.18),
               ),
             ),
             child: Row(
@@ -563,9 +559,9 @@ class HistoryScreenState extends State<HistoryScreen> {
                 AnimatedRotation(
                   turns: isExpanded ? 0.25 : 0,
                   duration: const Duration(milliseconds: 200),
-                  child: Icon(
+                  child: const Icon(
                     Icons.chevron_right,
-                    color: AppTheme.secondary,
+                    color: AppTheme.primary,
                     size: 22,
                   ),
                 ),
@@ -579,15 +575,15 @@ class HistoryScreenState extends State<HistoryScreen> {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${entries.length} workout${entries.length != 1 ? 's' : ''} · Mostly $dominantType',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: AppTheme.textSecondary,
                         ),
                       ),
                     ],
@@ -720,11 +716,18 @@ class HistoryScreenState extends State<HistoryScreen> {
             padding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: AppTheme.surface.withValues(alpha: 0.8),
+              color: AppTheme.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: AppTheme.border,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.textPrimary.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Column(
               children: [
