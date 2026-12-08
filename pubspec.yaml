@@ -1,7 +1,7 @@
 name: metabolic
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.11.5
@@ -9,21 +9,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sqflite: ^2.4.2
+  sqflite: ^2.4.6
   path: ^1.9.1
-  fl_chart: ^0.70.2
+  fl_chart: ^1.2.0
   intl: ^0.20.2
-  google_fonts: ^6.2.1
-  firebase_core: ^3.0.0
-  firebase_auth: ^5.0.0
-  cloud_firestore: ^5.0.0
+  google_fonts: ^8.1.0
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
   uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
   android: "launcher_icon"
@@ -33,9 +33,3 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
-  config:
-    enable-swift-package-manager: false
-
-dependency_overrides:
-  path_provider_foundation: 2.5.1
-

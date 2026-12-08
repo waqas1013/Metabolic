@@ -31,7 +31,7 @@ class GlassmorphismCard extends StatelessWidget {
         decoration: baseDecoration.copyWith(
           boxShadow: [
             BoxShadow(
-              color: AppTheme.textPrimary.withValues(alpha: subtle ? 0.025 : 0.055),
+              color: Colors.black.withValues(alpha: subtle ? 0.10 : 0.18),
               blurRadius: subtle ? 10 : 18,
               offset: const Offset(0, 5),
             ),

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:metabolic/database/database_helper.dart';
 import 'package:metabolic/models/workout_entry.dart';
 import 'package:metabolic/theme/app_theme.dart';
+import 'package:metabolic/utils/exercise_catalog.dart';
 import 'package:metabolic/widgets/glassmorphism_card.dart';
 import 'package:metabolic/screens/edit_workout_screen.dart';
 import 'package:metabolic/database/firebase_helper.dart';
@@ -319,7 +320,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                           if (entry.distance != null) _buildActivityMetric('Distance', '${entry.distance! % 1 == 0 ? entry.distance!.toInt() : entry.distance} m'),
                           if (entry.activeKcal != null) _buildActivityMetric('Active kCal', '${entry.activeKcal}'),
                           if (entry.totalKcal != null) _buildActivityMetric('Total kCal', '${entry.totalKcal}'),
-                          if (entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
+                          if (entry.type != 'Badminton' && entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
                           if (entry.avgHeartRate != null) _buildActivityMetric('Avg HR', '${entry.avgHeartRate} bpm'),
                         ] else ...[
                           if (entry.distance != null) _buildActivityMetric('Distance', '${entry.distance} km'),
@@ -327,7 +328,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                           if (entry.activeKcal != null) _buildActivityMetric('Active kCal', '${entry.activeKcal}'),
                           if (entry.totalKcal != null) _buildActivityMetric('Total kCal', '${entry.totalKcal}'),
                           if (entry.elevationGain != null) _buildActivityMetric('Elevation', '${entry.elevationGain} m'),
-                          if (entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
+                          if (entry.type != 'Badminton' && entry.avgPace != null && entry.avgPace!.isNotEmpty) _buildActivityMetric('Avg Pace', entry.avgPace!),
                           if (entry.avgHeartRate != null) _buildActivityMetric('Avg HR', '${entry.avgHeartRate} bpm'),
                           if (entry.effort != null && entry.effort!.isNotEmpty) _buildActivityMetric('Effort', entry.effort!),
                         ],
@@ -402,39 +403,81 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                if (ex.weight > 0)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '${ex.weight % 1 == 0 ? ex.weight.toInt() : ex.weight}',
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
+                                if (ex.unit == 'min') ...[
+                                  if (ex.weight > 0)
+                                    Text(
+                                      'Incline ${ExerciseCatalog.formatWeight(ex.weight)}%',
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.primary,
+                                      ),
+                                    ),
+                                  if (ex.reps > 0)
+                                    Text(
+                                      '${ex.reps} min',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: ex.weight > 0
+                                            ? AppTheme.secondary
+                                            : AppTheme.primary,
+                                      ),
+                                    ),
+                                ] else ...[
+                                  if (ex.weight > 0)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          ExerciseCatalog.formatWeight(ex.weight),
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppTheme.primary,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 2),
+                                        Text(
+                                          ExerciseCatalog.sanitizeWeightedUnit(ex.unit),
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: AppTheme.textMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  else
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      margin: const EdgeInsets.only(bottom: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.primary.withValues(alpha: 0.16),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: const Text(
+                                        'BW',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
                                           color: AppTheme.primary,
                                         ),
                                       ),
-                                      const SizedBox(width: 2),
-                                      Text(
-                                        ex.unit,
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: AppTheme.textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                if (ex.reps > 0)
-                                  Text(
-                                    '${ex.reps} rep${ex.reps > 1 ? 's' : ''}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: ex.weight > 0
-                                          ? AppTheme.secondary
-                                          : AppTheme.primary,
                                     ),
-                                  ),
+                                  if (ex.reps > 0)
+                                    Text(
+                                      ex.unit == 'sec'
+                                          ? '${ex.reps} sec'
+                                          : '${ex.reps} rep${ex.reps > 1 ? 's' : ''}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: ex.weight > 0
+                                            ? AppTheme.secondary
+                                            : AppTheme.primary,
+                                      ),
+                                    ),
+                                ],
                               ],
                             ),
                           ],

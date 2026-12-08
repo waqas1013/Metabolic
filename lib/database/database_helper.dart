@@ -3,6 +3,7 @@ import 'package:path/path.dart';
 import 'package:uuid/uuid.dart';
 import 'package:metabolic/models/workout_entry.dart';
 import 'package:metabolic/models/weight_entry.dart';
+import 'package:metabolic/utils/exercise_catalog.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -31,7 +32,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 15,
+      version: 16,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -100,37 +101,7 @@ class DatabaseHelper {
       )
     ''');
 
-    final defaultExercises = [
-      'Standard or Incline Push-ups',
-      'Assisted Pull-ups',
-      'Lat Pulldown Machine',
-      'Chest Press Machine',
-      'Glute Bridges',
-      'Cable Face Pulls',
-      'Bird-Dog',
-      'Dead Hang',
-      'Incline Dumbbell Press',
-      'Seated Cable Row',
-      'Goblet Squat',
-      'Dumbbell Lateral Raises',
-      'Bicep Curls',
-      'Tricep Pushdowns',
-      'Dumbbell Reverse Lunges',
-      'Heavy Farmer\'s Carries',
-      'Pallof Press',
-      'Pull-ups',
-      'Push-ups',
-      'Squats',
-      'Dips',
-      'Deadlift',
-      'Bench Press',
-      'Overhead Press',
-      'Barbell Row',
-      'Lunge',
-      'Plank',
-      'Half-Kneeling Single-Arm Dumbbell Press'
-    ];
-    for (final name in defaultExercises) {
+    for (final name in ExerciseCatalog.defaultExercises) {
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', [name]);
     }
   }
@@ -277,6 +248,9 @@ class DatabaseHelper {
     }
     if (oldVersion < 15) {
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', ['Chest Press Machine']);
+    }
+    if (oldVersion < 16) {
+      await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', ['Incline Treadmill Walk']);
     }
   }
 
@@ -485,37 +459,7 @@ class DatabaseHelper {
     await db.delete('app_settings');
     await db.delete('body_weights');
 
-    final defaultExercises = [
-      'Standard or Incline Push-ups',
-      'Assisted Pull-ups',
-      'Lat Pulldown Machine',
-      'Chest Press Machine',
-      'Glute Bridges',
-      'Cable Face Pulls',
-      'Bird-Dog',
-      'Dead Hang',
-      'Incline Dumbbell Press',
-      'Seated Cable Row',
-      'Goblet Squat',
-      'Dumbbell Lateral Raises',
-      'Bicep Curls',
-      'Tricep Pushdowns',
-      'Dumbbell Reverse Lunges',
-      'Heavy Farmer\'s Carries',
-      'Pallof Press',
-      'Pull-ups',
-      'Push-ups',
-      'Squats',
-      'Dips',
-      'Deadlift',
-      'Bench Press',
-      'Overhead Press',
-      'Barbell Row',
-      'Lunge',
-      'Plank',
-      'Half-Kneeling Single-Arm Dumbbell Press'
-    ];
-    for (final name in defaultExercises) {
+    for (final name in ExerciseCatalog.defaultExercises) {
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', [name]);
     }
   }

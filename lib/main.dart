@@ -100,7 +100,7 @@ class _MainNavigationState extends State<MainNavigation> {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.textPrimary.withValues(alpha: 0.04),
+                color: Colors.black.withValues(alpha: 0.2),
                 blurRadius: 12,
                 offset: const Offset(0, -3),
               ),

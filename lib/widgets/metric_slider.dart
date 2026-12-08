@@ -42,7 +42,7 @@ class MetricSlider extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.24), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.textPrimary.withValues(alpha: 0.045),
+            color: Colors.black.withValues(alpha: 0.16),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),

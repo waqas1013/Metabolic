@@ -6,6 +6,7 @@ import 'package:metabolic/repositories/weight_repository.dart';
 import 'package:metabolic/models/workout_entry.dart';
 import 'package:metabolic/models/weight_entry.dart';
 import 'package:metabolic/theme/app_theme.dart';
+import 'package:metabolic/utils/exercise_catalog.dart';
 import 'package:metabolic/widgets/glassmorphism_card.dart';
 
 class ReportsScreen extends StatefulWidget {
@@ -199,7 +200,7 @@ class ReportsScreenState extends State<ReportsScreen> {
           }
           if (entry.activeKcal != null) parts.add('Active kcal: ${entry.activeKcal}');
           if (entry.totalKcal != null) parts.add('Total kcal: ${entry.totalKcal}');
-          if (entry.avgPace != null && entry.avgPace!.isNotEmpty) parts.add('Pace: ${entry.avgPace}');
+          if (entry.type != 'Badminton' && entry.avgPace != null && entry.avgPace!.isNotEmpty) parts.add('Pace: ${entry.avgPace}');
           if (entry.elevationGain != null) parts.add('Elevation: ${entry.elevationGain!.toStringAsFixed(0)}m');
           if (entry.avgHeartRate != null) parts.add('Avg HR: ${entry.avgHeartRate}');
           if (entry.effort != null && entry.effort!.isNotEmpty) parts.add('Effort: ${entry.effort}');
@@ -213,10 +214,9 @@ class ReportsScreenState extends State<ReportsScreen> {
       if (exercises.isNotEmpty) {
         buf.writeln('  Exercises:');
         for (var ex in exercises) {
-          final weightStr = ex.weight == 0
-              ? 'BW'
-              : '${_formatNumber(ex.weight)} ${ex.unit}';
-          buf.writeln('    • ${ex.name} — $weightStr, ${ex.reps} reps');
+          buf.writeln(
+            '    • ${ExerciseCatalog.formatReportLine(name: ex.name, weight: ex.weight, unit: ex.unit, reps: ex.reps)}',
+          );
         }
       }
 
@@ -241,22 +241,26 @@ class ReportsScreenState extends State<ReportsScreen> {
     buf.writeln('📈 EXERCISE PROGRESSION (vs. previous week):');
     buf.writeln('───────────────────');
 
-    final currentMaxes = <String, double>{};
+    final currentMaxes = <String, ({double weight, int reps, String unit})>{};
     for (var d in currentWeekData) {
       for (var ex in d['exercises'] as List<ExerciseLog>) {
-        if (!currentMaxes.containsKey(ex.name) ||
-            ex.weight > currentMaxes[ex.name]!) {
-          currentMaxes[ex.name] = ex.weight;
+        final existing = currentMaxes[ex.name];
+        if (existing == null ||
+            ex.weight > existing.weight ||
+            (ex.weight == existing.weight && ex.reps > existing.reps)) {
+          currentMaxes[ex.name] = (weight: ex.weight, reps: ex.reps, unit: ex.unit);
         }
       }
     }
 
-    final prevMaxes = <String, double>{};
+    final prevMaxes = <String, ({double weight, int reps, String unit})>{};
     for (var d in prevWeekData) {
       for (var ex in d['exercises'] as List<ExerciseLog>) {
-        if (!prevMaxes.containsKey(ex.name) ||
-            ex.weight > prevMaxes[ex.name]!) {
-          prevMaxes[ex.name] = ex.weight;
+        final existing = prevMaxes[ex.name];
+        if (existing == null ||
+            ex.weight > existing.weight ||
+            (ex.weight == existing.weight && ex.reps > existing.reps)) {
+          prevMaxes[ex.name] = (weight: ex.weight, reps: ex.reps, unit: ex.unit);
         }
       }
     }
@@ -267,19 +271,55 @@ class ReportsScreenState extends State<ReportsScreen> {
       for (var entry in currentMaxes.entries) {
         final name = entry.key;
         final curr = entry.value;
-        final weightStr =
-            curr == 0 ? 'BW' : '${_formatNumber(curr)} kg';
+        final isTimedMin = curr.unit == 'min';
+        final isTimedSec = curr.unit == 'sec';
+        final isBodyweightOnly = curr.weight == 0;
+
+        String labelStr;
+        if (isTimedMin) {
+          labelStr = curr.weight > 0
+              ? 'Incline ${_formatNumber(curr.weight)}%, ${curr.reps} min'
+              : '${curr.reps} min';
+        } else if (isTimedSec) {
+          labelStr = 'BW, ${curr.reps} sec';
+        } else if (isBodyweightOnly) {
+          labelStr = 'BW, ${curr.reps} reps';
+        } else {
+          labelStr = '${_formatNumber(curr.weight)} ${ExerciseCatalog.sanitizeWeightedUnit(curr.unit)}';
+        }
 
         if (!prevMaxes.containsKey(name)) {
-          buf.writeln('$name: $weightStr (new)');
+          buf.writeln('$name: $labelStr (new)');
         } else {
           final prev = prevMaxes[name]!;
-          if (curr > prev) {
-            buf.writeln('$name: $weightStr (+${_formatNumber(curr - prev)} kg)');
-          } else if (curr < prev) {
-            buf.writeln('$name: $weightStr (-${_formatNumber(prev - curr)} kg)');
+          if (isTimedMin) {
+            if (curr.weight != prev.weight) {
+              final diff = curr.weight - prev.weight;
+              buf.writeln('$name: $labelStr (${diff > 0 ? '+' : '-'}${_formatNumber(diff.abs())}% incline)');
+            } else if (curr.reps != prev.reps) {
+              final diff = curr.reps - prev.reps;
+              buf.writeln('$name: $labelStr (${diff > 0 ? '+' : '-'}${diff.abs()} min)');
+            } else {
+              buf.writeln('$name: $labelStr (no change)');
+            }
+          } else if (isBodyweightOnly && prev.weight == 0) {
+            final unitSuffix = isTimedSec ? 'sec' : 'reps';
+            if (curr.reps > prev.reps) {
+              buf.writeln('$name: $labelStr (+${curr.reps - prev.reps} $unitSuffix)');
+            } else if (curr.reps < prev.reps) {
+              buf.writeln('$name: $labelStr (-${prev.reps - curr.reps} $unitSuffix)');
+            } else {
+              buf.writeln('$name: $labelStr (no change)');
+            }
           } else {
-            buf.writeln('$name: $weightStr (no change)');
+            final wUnit = ExerciseCatalog.sanitizeWeightedUnit(curr.unit);
+            if (curr.weight > prev.weight) {
+              buf.writeln('$name: $labelStr (+${_formatNumber(curr.weight - prev.weight)} $wUnit)');
+            } else if (curr.weight < prev.weight) {
+              buf.writeln('$name: $labelStr (-${_formatNumber(prev.weight - curr.weight)} $wUnit)');
+            } else {
+              buf.writeln('$name: $labelStr (no change)');
+            }
           }
         }
       }

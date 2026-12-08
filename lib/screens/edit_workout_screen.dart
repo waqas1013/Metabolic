@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:metabolic/database/database_helper.dart';
 import 'package:metabolic/database/firebase_helper.dart';
+import 'package:metabolic/models/exercise_form_row.dart';
 import 'package:metabolic/models/workout_entry.dart';
 import 'package:metabolic/theme/app_theme.dart';
 import 'package:metabolic/widgets/glassmorphism_card.dart';
@@ -38,10 +39,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
   late TextEditingController _avgHeartRateController;
   String? _selectedEffort;
 
-  final List<TextEditingController> _exerciseNameControllers = [];
-  final List<TextEditingController> _exerciseWeightControllers = [];
-  final List<TextEditingController> _exerciseRepsControllers = [];
-  final List<String> _exerciseUnits = [];
+  final List<ExerciseFormRow> _exerciseRows = [];
 
   bool _isSaving = false;
   List<String> _exerciseSuggestions = [];
@@ -80,18 +78,7 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     // Pre-populate exercise rows
     if (widget.exercises.isNotEmpty) {
       for (final ex in widget.exercises) {
-        _exerciseNameControllers.add(TextEditingController(text: ex.name));
-        _exerciseWeightControllers.add(
-          TextEditingController(
-            text: ex.weight > 0
-                ? (ex.weight % 1 == 0 ? ex.weight.toInt().toString() : ex.weight.toString())
-                : '',
-          ),
-        );
-        _exerciseRepsControllers.add(
-          TextEditingController(text: ex.reps > 0 ? ex.reps.toString() : ''),
-        );
-        _exerciseUnits.add(ex.unit);
+        _exerciseRows.add(ExerciseFormRow.fromLog(ex));
       }
     } else {
       _addExercise();
@@ -116,36 +103,22 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
     _elevationGainController.dispose();
     _avgPaceController.dispose();
     _avgHeartRateController.dispose();
-    for (final c in _exerciseNameControllers) {
-      c.dispose();
-    }
-    for (final c in _exerciseWeightControllers) {
-      c.dispose();
-    }
-    for (final c in _exerciseRepsControllers) {
-      c.dispose();
+    for (final row in _exerciseRows) {
+      row.dispose();
     }
     super.dispose();
   }
 
   void _addExercise() {
     setState(() {
-      _exerciseNameControllers.add(TextEditingController());
-      _exerciseWeightControllers.add(TextEditingController());
-      _exerciseRepsControllers.add(TextEditingController());
-      _exerciseUnits.add('kg');
+      _exerciseRows.add(ExerciseFormRow.empty());
     });
   }
 
   void _removeExercise(int index) {
     setState(() {
-      _exerciseNameControllers[index].dispose();
-      _exerciseWeightControllers[index].dispose();
-      _exerciseRepsControllers[index].dispose();
-      _exerciseNameControllers.removeAt(index);
-      _exerciseWeightControllers.removeAt(index);
-      _exerciseRepsControllers.removeAt(index);
-      _exerciseUnits.removeAt(index);
+      _exerciseRows[index].dispose();
+      _exerciseRows.removeAt(index);
     });
   }
 
@@ -178,22 +151,17 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
         if (_selectedType == 'Walk') {
           elevationGain = double.tryParse(_elevationGainController.text.replaceAll(',', '.'));
         }
-        final paceText = _avgPaceController.text.trim();
-        avgPace = paceText.isNotEmpty ? paceText : null;
+        if (_selectedType != 'Badminton') {
+          final paceText = _avgPaceController.text.trim();
+          avgPace = paceText.isNotEmpty ? paceText : null;
+        }
         avgHeartRate = int.tryParse(_avgHeartRateController.text);
         effort = _selectedType == 'Swimming' ? null : _selectedEffort;
       } else {
-        for (int i = 0; i < _exerciseNameControllers.length; i++) {
-          final name = _exerciseNameControllers[i].text.trim();
-          final weightText = _exerciseWeightControllers[i].text.trim();
-          final repsText = _exerciseRepsControllers[i].text.trim();
-          if (name.isNotEmpty && (weightText.isNotEmpty || repsText.isNotEmpty)) {
-            exercises.add(ExerciseLog(
-              name: name,
-              weight: double.tryParse(weightText.replaceAll(',', '.')) ?? 0,
-              unit: _exerciseUnits[i],
-              reps: int.tryParse(repsText) ?? 0,
-            ));
+        for (final row in _exerciseRows) {
+          final log = row.toExerciseLog();
+          if (log != null) {
+            exercises.add(log);
           }
         }
       }
@@ -459,26 +427,22 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          if (_selectedType == 'Walk') ...[
-                            Expanded(child: _buildMetricField('Elevation (m)', _elevationGainController, isDecimal: true)),
-                            const SizedBox(width: 12),
-                          ],
-                          Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
-                          if (_selectedType != 'Walk') const SizedBox(width: 12),
-                          if (_selectedType != 'Walk') Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
-                        ],
-                      ),
                       if (_selectedType == 'Walk') ...[
-                        const SizedBox(height: 12),
                         Row(
                           children: [
-                            Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
-                            const Spacer(),
+                            Expanded(child: _buildMetricField('Elevation (m)', _elevationGainController, isDecimal: true)),
+                            const SizedBox(width: 12),
+                            Expanded(child: _buildMetricField('Avg Pace', _avgPaceController, isDecimal: true)),
                           ],
                         ),
+                        const SizedBox(height: 12),
                       ],
+                      Row(
+                        children: [
+                          Expanded(child: _buildMetricField('Avg HR', _avgHeartRateController)),
+                          const Spacer(),
+                        ],
+                      ),
                       const SizedBox(height: 16),
                       const Text(
                         'Effort',
@@ -547,14 +511,12 @@ class _EditWorkoutScreenState extends State<EditWorkoutScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              ...List.generate(_exerciseNameControllers.length, (i) {
+              ...List.generate(_exerciseRows.length, (i) {
+                final row = _exerciseRows[i];
                 return ExerciseInputCard(
+                  key: ValueKey(row.id),
                   index: i,
-                  nameController: _exerciseNameControllers[i],
-                  weightController: _exerciseWeightControllers[i],
-                  repsController: _exerciseRepsControllers[i],
-                  unit: _exerciseUnits[i],
-                  onUnitChanged: (u) => setState(() => _exerciseUnits[i] = u),
+                  row: row,
                   onRemove: () => _removeExercise(i),
                   suggestions: _exerciseSuggestions,
                 );

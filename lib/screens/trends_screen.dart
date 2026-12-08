@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:metabolic/database/database_helper.dart';
 import 'package:metabolic/models/weight_entry.dart';
 import 'package:metabolic/theme/app_theme.dart';
+import 'package:metabolic/utils/exercise_catalog.dart';
 import 'package:metabolic/widgets/glassmorphism_card.dart';
 
 class TrendsScreen extends StatefulWidget {
@@ -242,7 +243,7 @@ class TrendsScreenState extends State<TrendsScreen> {
         ],
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => AppTheme.textPrimary.withValues(alpha: 0.92),
+            getTooltipColor: (_) => AppTheme.surfaceLight,
             getTooltipItems: (touchedSpots) {
               return touchedSpots.map((spot) {
                 final date = _weights[spot.x.toInt()].date;
@@ -356,7 +357,12 @@ class TrendsScreenState extends State<TrendsScreen> {
                           ),
                         ),
                         child: Text(
-                          '${(ex['weight'] as num) % 1 == 0 ? (ex['weight'] as num).toInt() : ex['weight']} ${ex['unit']} x ${ex['reps']}',
+                          ExerciseCatalog.formatCompactSummary(
+                            weight: (ex['weight'] as num).toDouble(),
+                            unit: ex['unit'] as String,
+                            reps: (ex['reps'] as num?)?.toInt() ?? 0,
+                            exerciseName: ex['name'] as String?,
+                          ),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
