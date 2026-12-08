@@ -46,6 +46,10 @@ class ExerciseCatalog {
     'Plank',
     'Half-Kneeling Single-Arm Dumbbell Press',
     'Incline Treadmill Walk',
+    'Chest Press',
+    'Vertical Traction',
+    'Seated Leg Curl',
+    'Leg Press',
   ];
 
   /// Modifiers that indicate an exercise uses external resistance or machine assistance

@@ -32,7 +32,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 16,
+      version: 17,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -251,6 +251,11 @@ class DatabaseHelper {
     }
     if (oldVersion < 16) {
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', ['Incline Treadmill Walk']);
+    }
+    if (oldVersion < 17) {
+      for (final name in const ['Chest Press', 'Vertical Traction', 'Seated Leg Curl', 'Leg Press']) {
+        await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', [name]);
+      }
     }
   }
 
