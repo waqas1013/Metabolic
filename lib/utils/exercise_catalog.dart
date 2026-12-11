@@ -50,6 +50,7 @@ class ExerciseCatalog {
     'Vertical Traction',
     'Seated Leg Curl',
     'Leg Press',
+    'Low Row',
   ];
 
   /// Modifiers that indicate an exercise uses external resistance or machine assistance

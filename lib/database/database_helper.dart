@@ -253,7 +253,7 @@ class DatabaseHelper {
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', ['Incline Treadmill Walk']);
     }
     if (oldVersion < 17) {
-      for (final name in const ['Chest Press', 'Vertical Traction', 'Seated Leg Curl', 'Leg Press']) {
+      for (final name in const ['Chest Press', 'Vertical Traction', 'Seated Leg Curl', 'Leg Press', 'Low Row']) {
         await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', [name]);
       }
     }
