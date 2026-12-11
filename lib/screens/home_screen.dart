@@ -57,6 +57,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _addExercise(); // start with one exercise row
     _loadSuggestions();
     _loadWeightForDate(_selectedDate);
+    // Silently pull any cloud updates (including newly added library exercises) on launch
+    FirebaseHelper().performSync().then((_) {
+      if (mounted) {
+        _loadSuggestions();
+        _loadWeightForDate(_selectedDate);
+      }
+    }).catchError((e) {
+      debugPrint('Background startup sync skipped: $e');
+    });
     _saveAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
@@ -69,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Future<void> _loadSuggestions() async {
     final list = await DatabaseHelper().getExerciseLibrary();
+    if (!mounted) return;
     setState(() {
       _exerciseSuggestions = list;
     });
@@ -249,6 +259,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       FirebaseHelper().syncSingleWorkout(savedEntry, exercises).catchError((e) {
         debugPrint("Firebase sync error: $e");
       });
+      for (final ex in exercises) {
+        FirebaseHelper().syncSingleLibraryItem(ex.name).catchError((e) {
+          debugPrint("Firebase library sync error: $e");
+        });
+      }
       _saveAnimController.forward(from: 0);
 
       if (mounted) {
@@ -363,6 +378,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           const SnackBar(content: Text('Sync complete!'), backgroundColor: AppTheme.success),
                         );
                         _resetForm(); // Reload data on current screen
+                        await _loadSuggestions(); // Refresh autocomplete library immediately
                       }
                     } catch (e) {
                       if (context.mounted) {
