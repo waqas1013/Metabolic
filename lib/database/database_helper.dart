@@ -32,7 +32,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 17,
+      version: 18,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -73,7 +73,10 @@ class DatabaseHelper {
         name TEXT NOT NULL,
         weight REAL NOT NULL,
         unit TEXT NOT NULL,
+        sets INTEGER,
         reps INTEGER NOT NULL DEFAULT 0,
+        duration INTEGER,
+        durationUnit TEXT,
         FOREIGN KEY (entryId) REFERENCES workout_entries(id) ON DELETE CASCADE
       )
     ''');
@@ -257,6 +260,11 @@ class DatabaseHelper {
         await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', [name]);
       }
     }
+    if (oldVersion < 18) {
+      await db.execute('ALTER TABLE exercise_logs ADD COLUMN sets INTEGER');
+      await db.execute('ALTER TABLE exercise_logs ADD COLUMN duration INTEGER');
+      await db.execute('ALTER TABLE exercise_logs ADD COLUMN durationUnit TEXT');
+    }
   }
 
   Future<int> insertEntry(WorkoutEntry entry, List<ExerciseLog> exercises) async {
@@ -269,7 +277,10 @@ class DatabaseHelper {
         'name': exercise.name,
         'weight': exercise.weight,
         'unit': exercise.unit,
+        'sets': exercise.sets,
         'reps': exercise.reps,
+        'duration': exercise.duration,
+        'durationUnit': exercise.durationUnit,
       });
       // Automatically add to library if not exists
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', [exercise.name]);
@@ -331,7 +342,7 @@ class DatabaseHelper {
   Future<List<Map<String, dynamic>>> getWeightProgressionForExercise(String exerciseName) async {
     final db = await database;
     return await db.rawQuery('''
-      SELECT e.date, el.weight, el.unit, el.reps
+      SELECT e.date, el.weight, el.unit, el.sets, el.reps, el.duration, el.durationUnit
       FROM exercise_logs el
       JOIN workout_entries e ON el.entryId = e.id
       WHERE el.name = ? AND e.isDeleted = 0
@@ -360,7 +371,10 @@ class DatabaseHelper {
         'name': exercise.name,
         'weight': exercise.weight,
         'unit': exercise.unit,
+        'sets': exercise.sets,
         'reps': exercise.reps,
+        'duration': exercise.duration,
+        'durationUnit': exercise.durationUnit,
       });
       await db.rawInsert('INSERT OR IGNORE INTO exercise_library(name) VALUES(?)', [exercise.name]);
     }
@@ -419,7 +433,10 @@ class DatabaseHelper {
         'name': exercise.name,
         'weight': exercise.weight,
         'unit': exercise.unit,
+        'sets': exercise.sets,
         'reps': exercise.reps,
+        'duration': exercise.duration,
+        'durationUnit': exercise.durationUnit,
       });
     }
   }
@@ -451,7 +468,10 @@ class DatabaseHelper {
         'name': exercise.name,
         'weight': exercise.weight,
         'unit': exercise.unit,
+        'sets': exercise.sets,
         'reps': exercise.reps,
+        'duration': exercise.duration,
+        'durationUnit': exercise.durationUnit,
       });
     }
   }
@@ -530,7 +550,7 @@ class DatabaseHelper {
     final db = await database;
     // SQLite allows returning the values of the row that holds the MAX() value.
     final maps = await db.rawQuery('''
-      SELECT el.name, el.weight, el.unit, el.reps, MAX(e.date) as lastDate
+      SELECT el.name, el.weight, el.unit, el.sets, el.reps, el.duration, el.durationUnit, MAX(e.date) as lastDate
       FROM exercise_logs el
       JOIN workout_entries e ON el.entryId = e.id
       WHERE e.isDeleted = 0

@@ -172,7 +172,10 @@ class FirebaseHelper {
           name: map['name'] as String,
           weight: (map['weight'] as num).toDouble(),
           unit: map['unit'] as String,
+          sets: map['sets'] as int?,
           reps: map['reps'] as int? ?? 0,
+          duration: map['duration'] as int?,
+          durationUnit: map['durationUnit'] as String?,
         ));
       }
     }
@@ -216,7 +219,10 @@ class FirebaseHelper {
         'name': e.name,
         'weight': e.weight,
         'unit': e.unit,
+        'sets': e.sets,
         'reps': e.reps,
+        'duration': e.duration,
+        'durationUnit': e.durationUnit,
       }).toList(),
       'syncedAt': FieldValue.serverTimestamp(),
     });

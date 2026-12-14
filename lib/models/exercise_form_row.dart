@@ -10,32 +10,40 @@ class ExerciseFormRow {
   final int id;
   final TextEditingController nameController;
   final TextEditingController weightController;
+  final TextEditingController setsController;
   final TextEditingController repsController;
+  final TextEditingController durationController;
 
   /// Weighted unit used whenever the weight field is shown ('kg' or 'lbs').
   String unit;
 
   /// If true, the user explicitly opted to enter external weight even for a
-  /// bodyweight/timed exercise (e.g., Weighted Pull-ups or editing an older entry with weight > 0).
+  /// bodyweight/timedHold exercise (e.g., Weighted Pull-ups or editing an older entry with weight > 0).
   bool forceWeighted;
 
   ExerciseFormRow._internal({
     required String name,
     required String weight,
+    required String sets,
     required String reps,
+    required String duration,
     required String unit,
     required this.forceWeighted,
   })  : id = _nextId++,
         nameController = TextEditingController(text: name),
         weightController = TextEditingController(text: weight),
+        setsController = TextEditingController(text: sets),
         repsController = TextEditingController(text: reps),
+        durationController = TextEditingController(text: duration),
         unit = ExerciseCatalog.sanitizeWeightedUnit(unit);
 
   /// Clean factory for creating an empty row.
   factory ExerciseFormRow.empty() => ExerciseFormRow._internal(
         name: '',
         weight: '',
+        sets: '',
         reps: '',
+        duration: '',
         unit: 'kg',
         forceWeighted: false,
       );
@@ -43,14 +51,25 @@ class ExerciseFormRow {
   /// Clean factory for pre-populating from an existing saved [ExerciseLog].
   factory ExerciseFormRow.fromLog(ExerciseLog log) {
     final hasWeight = log.weight > 0;
+    final dur = ExerciseCatalog.resolveDuration(
+      duration: log.duration,
+      durationUnit: log.durationUnit,
+      unit: log.unit,
+      reps: log.reps,
+      exerciseName: log.name,
+    );
+    final isDurationRow = dur.value != null;
+    final mode = ExerciseCatalog.classify(log.name);
+
     return ExerciseFormRow._internal(
       name: log.name,
-      weight: hasWeight
-          ? (log.weight % 1 == 0 ? log.weight.toInt().toString() : log.weight.toString())
-          : '',
-      reps: log.reps > 0 ? log.reps.toString() : '',
+      weight: hasWeight ? ExerciseCatalog.formatWeight(log.weight) : '',
+      sets: (log.sets != null && log.sets! > 0) ? log.sets.toString() : '',
+      reps: (!isDurationRow && log.reps > 0) ? log.reps.toString() : '',
+      duration: isDurationRow ? dur.value.toString() : '',
       unit: ExerciseCatalog.sanitizeWeightedUnit(log.unit),
-      forceWeighted: hasWeight,
+      forceWeighted: hasWeight &&
+          (mode == ExerciseInputMode.bodyweight || mode == ExerciseInputMode.timedHold),
     );
   }
 
@@ -60,11 +79,14 @@ class ExerciseFormRow {
   /// Active display/save mode taking explicit user weight override into account.
   ExerciseInputMode get effectiveMode {
     final detected = detectedMode;
-    if (detected == ExerciseInputMode.cardioDuration) {
-      return ExerciseInputMode.cardioDuration;
+    if (detected == ExerciseInputMode.cardioDuration ||
+        detected == ExerciseInputMode.weightedDuration) {
+      return detected;
     }
-    if ((detected == ExerciseInputMode.bodyweight || detected == ExerciseInputMode.timedHold) &&
-        forceWeighted) {
+    if (detected == ExerciseInputMode.timedHold && forceWeighted) {
+      return ExerciseInputMode.weightedDuration;
+    }
+    if (detected == ExerciseInputMode.bodyweight && forceWeighted) {
       return ExerciseInputMode.weighted;
     }
     return detected;
@@ -76,52 +98,83 @@ class ExerciseFormRow {
     if (name.isEmpty) return null;
 
     final mode = effectiveMode;
-    final repsText = repsController.text.trim();
     final weightText = weightController.text.trim();
+    final setsText = setsController.text.trim();
+    final repsText = repsController.text.trim();
+    final durationText = durationController.text.trim();
+
+    final parsedSets = int.tryParse(setsText);
+    final sets = (parsedSets != null && parsedSets > 0) ? parsedSets : null;
+    final parsedDuration = int.tryParse(durationText);
+    final duration = (parsedDuration != null && parsedDuration > 0) ? parsedDuration : null;
+    final reps = int.tryParse(repsText) ?? 0;
 
     if (mode == ExerciseInputMode.cardioDuration) {
-      if (repsText.isEmpty && weightText.isEmpty) return null;
+      if (durationText.isEmpty && weightText.isEmpty) return null;
       return ExerciseLog(
         name: name,
         weight: double.tryParse(weightText.replaceAll(',', '.')) ?? 0,
         unit: 'min',
-        reps: int.tryParse(repsText) ?? 0,
+        sets: null,
+        reps: 0,
+        duration: duration,
+        durationUnit: 'min',
+      );
+    }
+
+    if (mode == ExerciseInputMode.weightedDuration) {
+      if (weightText.isEmpty && setsText.isEmpty && durationText.isEmpty) return null;
+      return ExerciseLog(
+        name: name,
+        weight: double.tryParse(weightText.replaceAll(',', '.')) ?? 0,
+        unit: ExerciseCatalog.sanitizeWeightedUnit(unit),
+        sets: sets,
+        reps: 0,
+        duration: duration,
+        durationUnit: 'sec',
       );
     }
 
     if (mode == ExerciseInputMode.timedHold) {
-      if (repsText.isEmpty) return null;
-      return ExerciseLog(
-        name: name,
-        weight: 0,
-        unit: 'sec',
-        reps: int.tryParse(repsText) ?? 0,
-      );
-    }
-
-    if (mode == ExerciseInputMode.bodyweight) {
-      if (repsText.isEmpty) return null;
+      if (setsText.isEmpty && durationText.isEmpty) return null;
       return ExerciseLog(
         name: name,
         weight: 0,
         unit: 'BW',
-        reps: int.tryParse(repsText) ?? 0,
+        sets: sets,
+        reps: 0,
+        duration: duration,
+        durationUnit: 'sec',
       );
     }
 
-    // Weighted mode
-    if (weightText.isEmpty && repsText.isEmpty) return null;
+    if (mode == ExerciseInputMode.bodyweight) {
+      if (setsText.isEmpty && repsText.isEmpty) return null;
+      return ExerciseLog(
+        name: name,
+        weight: 0,
+        unit: 'BW',
+        sets: sets,
+        reps: reps,
+      );
+    }
+
+    // Standard weighted mode
+    if (weightText.isEmpty && setsText.isEmpty && repsText.isEmpty) return null;
     return ExerciseLog(
       name: name,
       weight: double.tryParse(weightText.replaceAll(',', '.')) ?? 0,
       unit: ExerciseCatalog.sanitizeWeightedUnit(unit),
-      reps: int.tryParse(repsText) ?? 0,
+      sets: sets,
+      reps: reps,
     );
   }
 
   void dispose() {
     nameController.dispose();
     weightController.dispose();
+    setsController.dispose();
     repsController.dispose();
+    durationController.dispose();
   }
 }

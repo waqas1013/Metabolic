@@ -400,85 +400,100 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                                 ),
                               ),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                if (ex.unit == 'min') ...[
-                                  if (ex.weight > 0)
-                                    Text(
-                                      'Incline ${ExerciseCatalog.formatWeight(ex.weight)}%',
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.primary,
-                                      ),
-                                    ),
-                                  if (ex.reps > 0)
-                                    Text(
-                                      '${ex.reps} min',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: ex.weight > 0
-                                            ? AppTheme.secondary
-                                            : AppTheme.primary,
-                                      ),
-                                    ),
-                                ] else ...[
-                                  if (ex.weight > 0)
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
+                            Builder(
+                              builder: (_) {
+                                final dur = ExerciseCatalog.resolveDuration(
+                                  duration: ex.duration,
+                                  durationUnit: ex.durationUnit,
+                                  unit: ex.unit,
+                                  reps: ex.reps,
+                                  exerciseName: ex.name,
+                                );
+                                final isCardioMin = ex.unit == 'min' || dur.unit == 'min';
+                                final hasSets = ex.sets != null && ex.sets! > 0;
+
+                                String? volumeLine;
+                                if (dur.value != null && dur.unit == 'min') {
+                                  volumeLine = '${dur.value} min';
+                                } else if (dur.value != null && dur.unit == 'sec') {
+                                  volumeLine = hasSets
+                                      ? '${ex.sets} × ${dur.value} sec'
+                                      : '${dur.value} sec';
+                                } else if (hasSets && ex.reps > 0) {
+                                  volumeLine = '${ex.sets} × ${ex.reps} reps';
+                                } else if (hasSets) {
+                                  volumeLine = '${ex.sets} set${ex.sets! > 1 ? 's' : ''}';
+                                } else if (ex.reps > 0) {
+                                  volumeLine = '${ex.reps} rep${ex.reps > 1 ? 's' : ''}';
+                                }
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    if (isCardioMin) ...[
+                                      if (ex.weight > 0)
                                         Text(
-                                          ExerciseCatalog.formatWeight(ex.weight),
+                                          'Incline ${ExerciseCatalog.formatWeight(ex.weight)}%',
                                           style: const TextStyle(
-                                            fontSize: 16,
+                                            fontSize: 15,
                                             fontWeight: FontWeight.w700,
                                             color: AppTheme.primary,
                                           ),
                                         ),
-                                        const SizedBox(width: 2),
-                                        Text(
-                                          ExerciseCatalog.sanitizeWeightedUnit(ex.unit),
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            color: AppTheme.textMuted,
+                                    ] else if (ex.weight > 0) ...[
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            ExerciseCatalog.formatWeight(ex.weight),
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppTheme.primary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 2),
+                                          Text(
+                                            ExerciseCatalog.sanitizeWeightedUnit(ex.unit),
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: AppTheme.textMuted,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ] else ...[
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        margin: const EdgeInsets.only(bottom: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.primary.withValues(alpha: 0.16),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: const Text(
+                                          'BW',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppTheme.primary,
                                           ),
                                         ),
-                                      ],
-                                    )
-                                  else
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      margin: const EdgeInsets.only(bottom: 2),
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.primary.withValues(alpha: 0.16),
-                                        borderRadius: BorderRadius.circular(6),
                                       ),
-                                      child: const Text(
-                                        'BW',
+                                    ],
+                                    if (volumeLine != null)
+                                      Text(
+                                        volumeLine,
                                         style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppTheme.primary,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: ex.weight > 0
+                                              ? AppTheme.secondary
+                                              : AppTheme.primary,
                                         ),
                                       ),
-                                    ),
-                                  if (ex.reps > 0)
-                                    Text(
-                                      ex.unit == 'sec'
-                                          ? '${ex.reps} sec'
-                                          : '${ex.reps} rep${ex.reps > 1 ? 's' : ''}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: ex.weight > 0
-                                            ? AppTheme.secondary
-                                            : AppTheme.primary,
-                                      ),
-                                    ),
-                                ],
-                              ],
+                                  ],
+                                );
+                              },
                             ),
                           ],
                         ),

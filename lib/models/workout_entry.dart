@@ -158,7 +158,10 @@ class ExerciseLog {
   final String name;
   final double weight;
   final String unit;
+  final int? sets;
   final int reps;
+  final int? duration; // seconds (carries/holds) or minutes (treadmill)
+  final String? durationUnit; // 'sec' or 'min'
 
   const ExerciseLog({
     this.id,
@@ -166,8 +169,26 @@ class ExerciseLog {
     required this.name,
     required this.weight,
     required this.unit,
+    this.sets,
     required this.reps,
+    this.duration,
+    this.durationUnit,
   });
+
+  /// Effective duration value supporting both the new [duration] column and
+  /// legacy entries that stored minutes/seconds in [reps] with unit 'min'/'sec'.
+  int? get effectiveDuration {
+    if (duration != null && duration! > 0) return duration;
+    if ((unit == 'min' || unit == 'sec') && reps > 0) return reps;
+    return null;
+  }
+
+  /// Effective duration unit ('sec' or 'min') when a duration is present.
+  String? get effectiveDurationUnit {
+    if (durationUnit != null && durationUnit!.isNotEmpty) return durationUnit;
+    if (unit == 'min' || unit == 'sec') return unit;
+    return null;
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -176,7 +197,10 @@ class ExerciseLog {
       'name': name,
       'weight': weight,
       'unit': unit,
+      'sets': sets,
       'reps': reps,
+      'duration': duration,
+      'durationUnit': durationUnit,
     };
   }
 
@@ -187,7 +211,10 @@ class ExerciseLog {
       name: map['name'] as String,
       weight: (map['weight'] as num).toDouble(),
       unit: map['unit'] as String,
+      sets: map['sets'] as int?,
       reps: (map['reps'] as int? ?? 0),
+      duration: map['duration'] as int?,
+      durationUnit: map['durationUnit'] as String?,
     );
   }
 }

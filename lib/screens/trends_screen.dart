@@ -360,7 +360,10 @@ class TrendsScreenState extends State<TrendsScreen> {
                           ExerciseCatalog.formatCompactSummary(
                             weight: (ex['weight'] as num).toDouble(),
                             unit: ex['unit'] as String,
+                            sets: (ex['sets'] as num?)?.toInt(),
                             reps: (ex['reps'] as num?)?.toInt() ?? 0,
+                            duration: (ex['duration'] as num?)?.toInt(),
+                            durationUnit: ex['durationUnit'] as String?,
                             exerciseName: ex['name'] as String?,
                           ),
                           style: const TextStyle(

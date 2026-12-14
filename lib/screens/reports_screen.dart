@@ -215,7 +215,7 @@ class ReportsScreenState extends State<ReportsScreen> {
         buf.writeln('  Exercises:');
         for (var ex in exercises) {
           buf.writeln(
-            '    • ${ExerciseCatalog.formatReportLine(name: ex.name, weight: ex.weight, unit: ex.unit, reps: ex.reps)}',
+            '    • ${ExerciseCatalog.formatReportLine(name: ex.name, weight: ex.weight, unit: ex.unit, sets: ex.sets, reps: ex.reps, duration: ex.duration, durationUnit: ex.durationUnit)}',
           );
         }
       }
@@ -241,26 +241,58 @@ class ReportsScreenState extends State<ReportsScreen> {
     buf.writeln('📈 EXERCISE PROGRESSION (vs. previous week):');
     buf.writeln('───────────────────');
 
-    final currentMaxes = <String, ({double weight, int reps, String unit})>{};
+    final currentMaxes = <String, ({double weight, int? sets, int reps, int? duration, String? durationUnit, String unit})>{};
     for (var d in currentWeekData) {
       for (var ex in d['exercises'] as List<ExerciseLog>) {
+        final dur = ExerciseCatalog.resolveDuration(
+          duration: ex.duration,
+          durationUnit: ex.durationUnit,
+          unit: ex.unit,
+          reps: ex.reps,
+          exerciseName: ex.name,
+        );
         final existing = currentMaxes[ex.name];
+        final score = dur.value ?? ex.reps;
+        final existingScore = existing == null ? -1 : (existing.duration ?? existing.reps);
         if (existing == null ||
             ex.weight > existing.weight ||
-            (ex.weight == existing.weight && ex.reps > existing.reps)) {
-          currentMaxes[ex.name] = (weight: ex.weight, reps: ex.reps, unit: ex.unit);
+            (ex.weight == existing.weight && score > existingScore)) {
+          currentMaxes[ex.name] = (
+            weight: ex.weight,
+            sets: ex.sets,
+            reps: ex.reps,
+            duration: dur.value,
+            durationUnit: dur.unit,
+            unit: ex.unit,
+          );
         }
       }
     }
 
-    final prevMaxes = <String, ({double weight, int reps, String unit})>{};
+    final prevMaxes = <String, ({double weight, int? sets, int reps, int? duration, String? durationUnit, String unit})>{};
     for (var d in prevWeekData) {
       for (var ex in d['exercises'] as List<ExerciseLog>) {
+        final dur = ExerciseCatalog.resolveDuration(
+          duration: ex.duration,
+          durationUnit: ex.durationUnit,
+          unit: ex.unit,
+          reps: ex.reps,
+          exerciseName: ex.name,
+        );
         final existing = prevMaxes[ex.name];
+        final score = dur.value ?? ex.reps;
+        final existingScore = existing == null ? -1 : (existing.duration ?? existing.reps);
         if (existing == null ||
             ex.weight > existing.weight ||
-            (ex.weight == existing.weight && ex.reps > existing.reps)) {
-          prevMaxes[ex.name] = (weight: ex.weight, reps: ex.reps, unit: ex.unit);
+            (ex.weight == existing.weight && score > existingScore)) {
+          prevMaxes[ex.name] = (
+            weight: ex.weight,
+            sets: ex.sets,
+            reps: ex.reps,
+            duration: dur.value,
+            durationUnit: dur.unit,
+            unit: ex.unit,
+          );
         }
       }
     }
@@ -271,19 +303,24 @@ class ReportsScreenState extends State<ReportsScreen> {
       for (var entry in currentMaxes.entries) {
         final name = entry.key;
         final curr = entry.value;
-        final isTimedMin = curr.unit == 'min';
-        final isTimedSec = curr.unit == 'sec';
+        final isTimedMin = curr.durationUnit == 'min' || curr.unit == 'min';
+        final isTimedSec = curr.durationUnit == 'sec';
         final isBodyweightOnly = curr.weight == 0;
+        final currDur = curr.duration ?? curr.reps;
+        final setsPrefix = (curr.sets != null && curr.sets! > 0) ? '${curr.sets}×' : '';
 
         String labelStr;
         if (isTimedMin) {
           labelStr = curr.weight > 0
-              ? 'Incline ${_formatNumber(curr.weight)}%, ${curr.reps} min'
-              : '${curr.reps} min';
+              ? 'Incline ${_formatNumber(curr.weight)}%, $currDur min'
+              : '$currDur min';
         } else if (isTimedSec) {
-          labelStr = 'BW, ${curr.reps} sec';
+          final loadPrefix = isBodyweightOnly
+              ? 'BW'
+              : '${_formatNumber(curr.weight)} ${ExerciseCatalog.sanitizeWeightedUnit(curr.unit)}';
+          labelStr = '$loadPrefix, $setsPrefix$currDur sec';
         } else if (isBodyweightOnly) {
-          labelStr = 'BW, ${curr.reps} reps';
+          labelStr = 'BW, $setsPrefix${curr.reps} reps';
         } else {
           labelStr = '${_formatNumber(curr.weight)} ${ExerciseCatalog.sanitizeWeightedUnit(curr.unit)}';
         }
@@ -292,22 +329,25 @@ class ReportsScreenState extends State<ReportsScreen> {
           buf.writeln('$name: $labelStr (new)');
         } else {
           final prev = prevMaxes[name]!;
+          final prevDur = prev.duration ?? prev.reps;
           if (isTimedMin) {
             if (curr.weight != prev.weight) {
               final diff = curr.weight - prev.weight;
               buf.writeln('$name: $labelStr (${diff > 0 ? '+' : '-'}${_formatNumber(diff.abs())}% incline)');
-            } else if (curr.reps != prev.reps) {
-              final diff = curr.reps - prev.reps;
+            } else if (currDur != prevDur) {
+              final diff = currDur - prevDur;
               buf.writeln('$name: $labelStr (${diff > 0 ? '+' : '-'}${diff.abs()} min)');
             } else {
               buf.writeln('$name: $labelStr (no change)');
             }
           } else if (isBodyweightOnly && prev.weight == 0) {
             final unitSuffix = isTimedSec ? 'sec' : 'reps';
-            if (curr.reps > prev.reps) {
-              buf.writeln('$name: $labelStr (+${curr.reps - prev.reps} $unitSuffix)');
-            } else if (curr.reps < prev.reps) {
-              buf.writeln('$name: $labelStr (-${prev.reps - curr.reps} $unitSuffix)');
+            final currVal = isTimedSec ? currDur : curr.reps;
+            final prevVal = isTimedSec ? prevDur : prev.reps;
+            if (currVal > prevVal) {
+              buf.writeln('$name: $labelStr (+${currVal - prevVal} $unitSuffix)');
+            } else if (currVal < prevVal) {
+              buf.writeln('$name: $labelStr (-${prevVal - currVal} $unitSuffix)');
             } else {
               buf.writeln('$name: $labelStr (no change)');
             }
@@ -317,6 +357,9 @@ class ReportsScreenState extends State<ReportsScreen> {
               buf.writeln('$name: $labelStr (+${_formatNumber(curr.weight - prev.weight)} $wUnit)');
             } else if (curr.weight < prev.weight) {
               buf.writeln('$name: $labelStr (-${_formatNumber(prev.weight - curr.weight)} $wUnit)');
+            } else if (isTimedSec && currDur != prevDur) {
+              final diff = currDur - prevDur;
+              buf.writeln('$name: $labelStr (${diff > 0 ? '+' : '-'}${diff.abs()} sec)');
             } else {
               buf.writeln('$name: $labelStr (no change)');
             }
